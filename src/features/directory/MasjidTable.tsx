@@ -33,6 +33,7 @@ import {
 import { MasjidMark } from "./MasjidMark";
 import { SpecialTimes } from "./SpecialTimes";
 import { DailyGrid, JumuahOrCheck, Replaced } from "./Times";
+import { HEAD, HeadActions, HeadName } from "./MasjidHead";
 
 export interface Row {
   masjid: Masjid;
@@ -153,15 +154,8 @@ export function MasjidTable({
                   className="group/row flex w-full flex-col items-stretch gap-1 text-left font-semibold"
                   data-key={`row-${masjid.id}`}
                 >
-                  <span className="flex min-h-11 items-center gap-2 pr-26 @max-[17rem]/directory:flex-wrap @max-[17rem]/directory:pr-0">
-                    <ChevronDownIcon
-                      aria-hidden="true"
-                      className="size-4 shrink-0 group-aria-expanded/row:rotate-180"
-                    />
-                    <MasjidMark masjid={masjid} />
-                    <span className="min-w-0 flex-1 @max-[17rem]/directory:min-w-24">
-                      {masjid.name}
-                    </span>
+                  <span className={HEAD.list.row}>
+                    <HeadName masjid={masjid} size="list" />
                   </span>
                   <PlaceLine
                     masjid={masjid}
@@ -173,15 +167,13 @@ export function MasjidTable({
                   <MasjidNote masjid={masjid} />
                 </CollapsibleTrigger>
                 {/* With enlarged text there is no room beside the name. */}
-                <div className="absolute top-0 right-0 flex gap-1.5 @max-[17rem]/directory:static @max-[17rem]/directory:mt-2">
-                  <Directions masjid={masjid} venue={shown.venue} iconOnly />
-                  <PinButton
-                    masjid={masjid}
-                    pinned={pinned}
-                    onPin={() => onPin(masjid.id)}
-                    iconOnly
-                  />
-                </div>
+                <HeadActions
+                  masjid={masjid}
+                  size="list"
+                  venue={shown.venue}
+                  pinned={pinned}
+                  onPin={() => onPin(masjid.id)}
+                />
               </div>
               {shown.times === "daily" ? (
                 <DailyGrid daily={schedule.daily} />
