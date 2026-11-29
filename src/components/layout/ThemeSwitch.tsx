@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 type Choice = "auto" | "light" | "dark";
@@ -18,6 +18,8 @@ const CHOICES: [Choice, string][] = [
 
 export default function ThemeSwitch() {
   const [choice, setChoice] = useState(() => window.siteTheme.read());
+  // The style guide shows a second switch, so the label id cannot be fixed.
+  const labelId = useId();
 
   useEffect(() => {
     const sync = () => setChoice(window.siteTheme.read());
@@ -31,11 +33,11 @@ export default function ThemeSwitch() {
 
   return (
     <div className="mt-3 flex flex-wrap items-center gap-3">
-      <span id="theme-label" className="text-sm text-muted-foreground">
+      <span id={labelId} className="text-sm text-muted-foreground">
         Theme
       </span>
       <ToggleGroup
-        aria-labelledby="theme-label"
+        aria-labelledby={labelId}
         value={[choice]}
         // Pressing the active choice again must not leave none selected.
         onValueChange={([value]) => {
