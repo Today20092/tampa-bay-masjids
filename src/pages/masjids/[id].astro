@@ -1,8 +1,6 @@
 ---
-import MasjidTimes from "@/features/directory/MasjidTimes";
+import MasjidPage from "@/components/sections/MasjidPage.astro";
 import { SITE } from "@/data/site";
-import { textLinkVariants } from "@/components/ui/text-link";
-import { directionsUrl } from "@/lib/links";
 import { getMasjids } from "@/lib/masjids";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
@@ -40,54 +38,8 @@ const jsonLd = JSON.stringify({
   url: canonical.href,
   ...(masjid.website && { sameAs: masjid.website }),
 }).replace(/</g, "\\u003c");
-const link = textLinkVariants({ size: "touch" });
 ---
 
 <BaseLayout title={title} description={description}>
-  <script type="application/ld+json" is:inline set:html={jsonLd} />
-  <a class={link} href="/">
-    All masjids
-  </a>
-  <article class="mt-4 flex flex-col gap-4">
-    <header class="space-y-1">
-      <h1 class="text-2xl font-bold tracking-tight">{masjid.name}</h1>
-      {masjid.arabicName && (
-        <p lang="ar" dir="rtl" class="text-lg text-primary">
-          {masjid.arabicName}
-        </p>
-      )}
-      {masjid.area && (
-        <p class="text-sm text-muted-foreground">{masjid.area}</p>
-      )}
-      <p>{masjid.address}</p>
-    </header>
-    <p class="flex flex-wrap gap-x-4">
-      <a class={link} href={directionsUrl(masjid)}>
-        Directions<span class="sr-only"> to {masjid.name}</span>
-      </a>
-      {masjid.whatsapp && (
-        <a class={link} href={masjid.whatsapp.url}>
-          WhatsApp<span class="sr-only"> for {masjid.name}</span>
-        </a>
-      )}
-      {masjid.website && (
-        <a class={link} href={masjid.website}>
-          Website<span class="sr-only"> for {masjid.name}</span>
-        </a>
-      )}
-    </p>
-    <MasjidTimes client:load masjid={masjid} />
-    <!-- Without JavaScript nothing can tell whether a time is still current, so none is shown. -->
-    <noscript>
-      <p>
-        Turn on JavaScript to see today’s confirmed times. Until then, check
-        with the masjid.
-      </p>
-    </noscript>
-    <p>
-      <a class={link} href={`/#${masjid.id}`}>
-        Pin or compare on the main list
-      </a>
-    </p>
-  </article>
+  <MasjidPage masjid={masjid} jsonLd={jsonLd} />
 </BaseLayout>
