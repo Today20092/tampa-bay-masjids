@@ -138,15 +138,7 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
             ["jumuah", "Jumu‘ah"],
           ] as const
         ).map(([value, label]) => (
-          <ToggleGroupItem
-            key={value}
-            value={value}
-            className={
-              value === "jumuah"
-                ? "flex-1 data-pressed:border-friday data-pressed:text-friday"
-                : "flex-1"
-            }
-          >
+          <ToggleGroupItem key={value} value={value} className="flex-1">
             {label}
           </ToggleGroupItem>
         ))}

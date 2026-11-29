@@ -44,7 +44,7 @@ export function Directions({
           size: "touch",
         }),
         iconOnly
-          ? [ICON_ONLY, !prominent && "text-primary"]
+          ? [ICON_ONLY, !prominent && "text-muted-foreground"]
           : [
               "w-fit rounded-full",
               !prominent && "font-normal text-muted-foreground",
@@ -108,7 +108,7 @@ export function PlaceLine({
 
 export function ArabicName({ masjid }: { masjid: Masjid }) {
   return masjid.arabicName ? (
-    <span lang="ar" dir="rtl" className="text-base text-primary">
+    <span lang="ar" dir="rtl" className="text-base">
       {masjid.arabicName}
     </span>
   ) : null;
@@ -261,7 +261,7 @@ export function PinButton({
       size="touch"
       className={cn(
         iconOnly
-          ? [ICON_ONLY, "text-primary"]
+          ? [ICON_ONLY, "text-muted-foreground"]
           : "rounded-full font-normal text-muted-foreground",
         compact && "px-0",
       )}

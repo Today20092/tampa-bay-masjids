@@ -100,7 +100,7 @@ export function PinnedCard({
           </p>
         ))}
         <SpecialTimes special={schedule.special} />
-        {marker && <p className="text-xs text-attention">{marker}</p>}
+        {marker && <p className="text-xs text-warning-foreground">{marker}</p>}
         <CollapsibleContent>
           <div className="mt-1 flex flex-col gap-2 border-t pt-2">
             <OtherSchedule

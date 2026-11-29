@@ -51,30 +51,36 @@ function value(theme: Record<string, string>, name: string) {
 
 const GROUPS: [string, string, string[]][] = [
   [
-    "Page and surfaces",
-    "The page, cards, lines and quiet text.",
-    ["background", "card", "popover", "muted", "detail", "row", "border"],
+    "Neutrals",
+    "Surfaces (page, card, inset) and lines. Most of every screen.",
+    ["background", "card", "popover", "muted", "secondary", "border", "input"],
   ],
   [
-    "Actions",
-    "Primary and secondary buttons, field borders and the focus ring.",
-    ["primary", "secondary", "accent", "input", "ring"],
+    "Text",
+    "Three strengths: main, secondary and faded.",
+    ["foreground", "muted-foreground", "subtle-foreground"],
   ],
   [
-    "Alerts and status",
-    "Solid colours for labels, errors and notices. Their text sits on a faint tint.",
-    ["success", "info", "warning", "destructive", "attention"],
+    "Accent",
+    "The next prayer, the selected item, links, the main action and focus.",
+    ["primary", "accent", "ring"],
   ],
   [
-    "Prayer times",
-    "Friday, past prayers and highlights.",
-    ["friday", "past", "gold"],
+    "Status",
+    "Success, information, warning or error only.",
+    ["success", "info", "warning", "destructive"],
   ],
   [
     "Brand",
-    "The blue community band and outside logos.",
+    "The green community band and outside logos.",
     ["brand", "brand-action", "facebook", "logo-tile"],
   ],
+];
+const RULES = [
+  ["Neutrals", "bg-muted", "Page, cards, text and lines"],
+  ["One accent", "bg-primary", "Next prayer, selected, links, main action"],
+  ["Status", "bg-warning", "Success, information, warning or error"],
+  ["Sun", "bg-sky", "The sun chart only"],
 ];
 
 /** The token drawn on a pair's background; `background` pairs with `foreground`. */
@@ -88,12 +94,12 @@ const rest = tokens.filter((name) => !grouped.has(name) && !paired.has(name));
 const groups = [
   ...GROUPS,
   [
-    "Sun, sky and night",
-    "The sun panel by day and night, and anything not listed above.",
+    "Sun chart",
+    "The sun panel by day and night. Nothing else uses these.",
     rest,
   ] as [string, string, string[]],
 ];
-const TEXT_TOKENS = ["attention", "friday", "past"];
+const TEXT_TOKENS = ["foreground", "muted-foreground", "subtle-foreground"];
 // Each has a foreground token; its swatch shows the fill and its text on the 8% tint.
 const STATUS = ["success", "info", "warning", "destructive"];
 
@@ -161,6 +167,17 @@ const row = "flex flex-wrap items-center gap-3";
   Each swatch is a token in <code>src/styles/global.css</code>, with its light
   and dark value.
 </p>
+<ul class="mt-4 grid max-w-xl gap-2">
+  {RULES.map(([name, swatch, meaning]) => (
+    <li class="flex items-center gap-3 rounded-lg border bg-card p-3">
+      <span class={`size-8 shrink-0 rounded-md border ${swatch}`} />
+      <span>
+        <span class="block font-semibold">{name}</span>
+        <span class="text-muted-foreground">{meaning}</span>
+      </span>
+    </li>
+  ))}
+</ul>
 {groups.map(([title, note, names]) => (
   <>
     <h3 class="mt-6 text-lg font-semibold">{title}</h3>
@@ -245,7 +262,7 @@ const row = "flex flex-wrap items-center gap-3";
   <p class="text-sm">Body, small. The size most of the site uses.</p>
   <p class="text-xs text-muted-foreground">Caption. Checked Nov 29 · Source.</p>
   <p class="text-lg font-bold tabular-nums">6:10 · 1:00 · 4:00 · 7:30</p>
-  <p lang="ar" dir="rtl" class="text-left text-lg text-primary">
+  <p lang="ar" dir="rtl" class="text-left text-lg">
     مسجد القسام
   </p>
 </div>
@@ -364,7 +381,7 @@ const row = "flex flex-wrap items-center gap-3";
   <p>
     <Check masjid={{ comingSoon: true }} />
   </p>
-  <p class="text-xs text-attention">Checked Nov 12</p>
+  <p class="text-xs text-warning-foreground">Checked Nov 12</p>
   <p class="text-sm font-semibold">From Mon, Dec 7: Asr 3:45 PM</p>
   <Empty className="gap-4 rounded-lg border p-4 md:py-4">
     <EmptyDescription className="text-foreground">

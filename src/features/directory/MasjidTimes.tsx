@@ -49,7 +49,7 @@ export default function MasjidTimes({ masjid }: { masjid: Masjid }) {
           {line}
         </p>
       ))}
-      {marker && <p className="text-xs text-attention">{marker}</p>}
+      {marker && <p className="text-xs text-warning-foreground">{marker}</p>}
       <OtherSchedule masjid={masjid} schedule={schedule} view={view} />
       <SpecialTimes special={schedule.special} />
       <TimesFootnote masjid={masjid} schedule={schedule} />

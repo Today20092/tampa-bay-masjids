@@ -60,7 +60,7 @@ function Cells({
         key={PRAYERS[k]}
         className={cn(
           "h-12 px-1 text-center text-xs tabular-nums sm:h-14 sm:text-sm",
-          state === "past" && "text-past",
+          state === "past" && "text-subtle-foreground",
         )}
       >
         <Badge
@@ -190,9 +190,11 @@ export function MasjidTable({
               {shown.change && (
                 <p className="text-sm font-semibold">{shown.change}</p>
               )}
-              {marker && <p className="text-xs text-attention">{marker}</p>}
+              {marker && (
+                <p className="text-xs text-warning-foreground">{marker}</p>
+              )}
               <CollapsibleContent>
-                <div className="rounded-lg bg-detail p-3">
+                <div className="rounded-lg bg-background p-3">
                   <RowDetail {...row} view={view} />
                 </div>
               </CollapsibleContent>
@@ -212,7 +214,7 @@ export function MasjidTable({
       >
         <TableCaption className="sr-only">{caption}</TableCaption>
         <TableHeader className="bg-muted">
-          <TableRow className="border-row hover:bg-muted">
+          <TableRow className="hover:bg-muted">
             <TableHead
               scope="col"
               className={cn(
@@ -248,7 +250,7 @@ export function MasjidTable({
             const pinned = pins.includes(masjid.id);
             return (
               <Fragment key={masjid.id}>
-                <TableRow className="border-row hover:bg-transparent has-aria-expanded:bg-transparent">
+                <TableRow className="hover:bg-transparent has-aria-expanded:bg-transparent">
                   <TableHead
                     scope="row"
                     className={cn(sticky, "bg-card p-0 whitespace-normal")}
@@ -282,7 +284,7 @@ export function MasjidTable({
                           </span>
                         )}
                         {marker && (
-                          <span className="block font-normal text-attention">
+                          <span className="block font-normal text-warning-foreground">
                             {marker}
                           </span>
                         )}
@@ -305,11 +307,11 @@ export function MasjidTable({
                 {open && (
                   <TableRow
                     id={`detail-${masjid.id}`}
-                    className="border-row hover:bg-transparent"
+                    className="hover:bg-transparent"
                   >
                     <TableCell
                       colSpan={columns.length + 2}
-                      className="bg-detail p-0 whitespace-normal"
+                      className="bg-background p-0 whitespace-normal"
                     >
                       <div className="sticky left-0 w-[100cqw] p-5">
                         <MasjidNote masjid={masjid} />

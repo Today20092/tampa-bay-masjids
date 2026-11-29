@@ -36,7 +36,7 @@ const link = textLinkVariants({ size: "touch" });
           </a>
         </h2>
         {masjid.arabicName && (
-          <p lang="ar" dir="rtl" class="text-left text-primary">
+          <p lang="ar" dir="rtl" class="text-left">
             {masjid.arabicName}
           </p>
         )}
@@ -46,7 +46,7 @@ const link = textLinkVariants({ size: "touch" });
         {masjid.comingSoon ? (
           <p class="font-semibold">{COMING_SOON}</p>
         ) : (
-          <p class="font-semibold text-attention">{CHECK}</p>
+          <p class="font-semibold text-warning-foreground">{CHECK}</p>
         )}
         <p class="flex flex-wrap gap-x-4">
           <a class={link} href={directionsUrl(masjid)}>

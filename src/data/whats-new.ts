@@ -13,6 +13,11 @@ export interface Change {
 export const CHANGES: Change[] = [
   {
     date: "2026-11-29",
+    kind: "improved",
+    text: "Calmer colors: green marks the next prayer, your selection and links.",
+  },
+  {
+    date: "2026-11-29",
     kind: "new",
     text: "See a week ahead when a masjid’s dated prayer times are about to change.",
   },

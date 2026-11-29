@@ -36,10 +36,7 @@ export default function Controls() {
         <ToggleGroupItem value="daily" className="flex-1">
           Daily
         </ToggleGroupItem>
-        <ToggleGroupItem
-          value="jumuah"
-          className="flex-1 data-pressed:border-friday data-pressed:text-friday"
-        >
+        <ToggleGroupItem value="jumuah" className="flex-1">
           Jumu‘ah
         </ToggleGroupItem>
       </ToggleGroup>
@@ -101,7 +98,7 @@ export default function Controls() {
           Open a detail panel
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <p className="rounded-b-lg bg-detail p-3">
+          <p className="rounded-b-lg bg-background p-3">
             Source, address and links sit here, on the detail colour.
           </p>
         </CollapsibleContent>

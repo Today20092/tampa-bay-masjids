@@ -67,51 +67,39 @@ const DARK_OVERRIDES = (() => {
 // Dark tokens are the light tokens with the dark block applied over them.
 const DARK = { ...LIGHT, ...DARK_OVERRIDES };
 
-// Text pairs need 4.5:1; the friday pairs test the Jumu‘ah toggle, which is text on the page, not a fill.
+// Text pairs need 4.5:1.
 const TEXT_PAIRS: [string, string][] = [
-  ["foreground", "background"],
-  ["foreground", "card"],
-  ["primary-foreground", "primary"],
-  ["primary-foreground", "destructive"],
+  // Three text strengths on the three surfaces: page, card and inset.
+  ...["foreground", "muted-foreground", "subtle-foreground"].flatMap((text) =>
+    ["background", "card", "muted"].map((surface): [string, string] => [
+      text,
+      surface,
+    ]),
+  ),
+  // The accent as text, and as a fill.
   ["primary", "background"],
   ["primary", "card"],
   ["primary", "muted"],
-  ["primary", "detail"],
-  ["brand-foreground", "brand"],
-  ["muted-foreground", "muted"],
-  ["muted-foreground", "background"],
-  ["muted-foreground", "card"],
-  ["past", "row"],
-  ["past", "muted"],
-  ["past", "card"],
-  ["past", "detail"],
-  ["attention", "card"],
-  ["attention", "muted"],
-  ["attention", "background"],
-  ["gold-foreground", "gold"],
-  ["sky-foreground", "sky"],
-  ["sky-sun", "sky"],
-  ["sky-muted", "sky"],
-  ["sky-foreground", "sky-night"],
-  ["sky-sun", "sky-night"],
-  ["sky-muted", "sky-night"],
-  ["destructive", "card"],
+  ["primary-foreground", "primary"],
+  ["primary-foreground", "destructive"],
   ["secondary-foreground", "secondary"],
   ["accent-foreground", "accent"],
   ["popover-foreground", "popover"],
-  ["friday", "background"],
-  ["friday", "card"],
+  ["warning-foreground", "muted"],
+  ["destructive", "card"],
+  ["brand-foreground", "brand"],
   ["brand-action-foreground", "brand-action"],
-  // Outline and quiet buttons turn to full ink on the muted hover fill.
-  ["foreground", "muted"],
-  // The address and footnote of an opened row.
-  ["muted-foreground", "detail"],
+  ...["sky", "sky-night"].flatMap((surface) =>
+    ["sky-foreground", "sky-sun", "sky-muted"].map((text): [string, string] => [
+      text,
+      surface,
+    ]),
+  ),
 ];
 
 // Non-text pairs need 3:1.
 const NON_TEXT_PAIRS: [string, string][] = [
-  ["gold", "brand"],
-  ["brand-action", "brand"],
+  ["brand-foreground", "brand"],
   ["night-past", "sky-night"],
   ["moon", "sky-night"],
   ["ring", "background"],
