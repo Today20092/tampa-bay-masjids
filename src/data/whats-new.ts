@@ -13,6 +13,11 @@ export interface Change {
 export const CHANGES: Change[] = [
   {
     date: "2026-11-29",
+    kind: "masjid",
+    text: "ISTABA: Maghrib iqama is ten minutes after sunset.",
+  },
+  {
+    date: "2026-11-29",
     kind: "new",
     text: "This What’s new page, linked from a tidier footer.",
   },
