@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/table";
 import type { Masjid } from "@/lib/masjid-schema";
 import { PRAYERS, type Schedule } from "@/lib/schedule";
-import { checkedMarker, shownFor, type Shown, type View } from "@/lib/shown";
+import { markerFor, shownFor, type Shown, type View } from "@/lib/shown";
 import { formatTime, type Now } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import {
@@ -32,13 +32,18 @@ import {
 } from "./MasjidDetail";
 import { MasjidMark } from "./MasjidMark";
 import { SpecialTimes } from "./SpecialTimes";
-import { Check, DailyGrid, JumuahTimes, Replaced } from "./Times";
+import { DailyGrid, JumuahOrCheck, Replaced } from "./Times";
 
 export interface Row {
   masjid: Masjid;
   schedule: Schedule;
   /** Straight-line miles from the visitor, only while sorted by distance */
   miles?: number;
+}
+
+/** The Jumu‘ah column already says Jumu‘ah, so only the daily view names a Jumu‘ah-only masjid. */
+function namesJumuahOnly(masjid: Masjid, view: View) {
+  return view === "daily" && masjid.jumuahOnly;
 }
 
 function Cells({
@@ -67,16 +72,17 @@ function Cells({
         </Badge>
       </TableCell>
     ));
-  const times =
-    shown.times === "jumuah" && schedule.jumuah ? (
-      <JumuahTimes {...schedule.jumuah} states={schedule.jumuahStates} />
-    ) : (
-      <Check masjid={masjid} />
-    );
+  const times = (
+    <JumuahOrCheck
+      masjid={masjid}
+      schedule={schedule}
+      shown={shown}
+      prefixed={namesJumuahOnly(masjid, view)}
+    />
+  );
   if (view === "jumuah") return <TableCell className={wide}>{times}</TableCell>;
   return (
     <TableCell colSpan={PRAYERS.length} className={wide}>
-      {masjid.jumuahOnly && "Jumu‘ah only · "}
       {times}
     </TableCell>
   );
@@ -131,9 +137,7 @@ export function MasjidTable({
           const { masjid, schedule } = row;
           const open = openId === masjid.id;
           const shown = shownFor(masjid, schedule, view);
-          const marker = now
-            ? checkedMarker(now.date, shown, shown.checked)
-            : null;
+          const marker = markerFor(now, shown, "times");
           const pinned = pins.includes(masjid.id);
           return (
             <Collapsible
@@ -160,7 +164,9 @@ export function MasjidTable({
                     </span>
                   </span>
                   <PlaceLine
-                    {...row}
+                    masjid={masjid}
+                    shown={shown}
+                    miles={row.miles}
                     view={view}
                     areaClassName="group-aria-expanded/row:whitespace-normal"
                   />
@@ -168,7 +174,7 @@ export function MasjidTable({
                 </CollapsibleTrigger>
                 {/* With enlarged text there is no room beside the name. */}
                 <div className="absolute top-0 right-0 flex gap-1.5 @max-[17rem]/directory:static @max-[17rem]/directory:mt-2">
-                  <Directions {...row} view={view} iconOnly />
+                  <Directions masjid={masjid} venue={shown.venue} iconOnly />
                   <PinButton
                     masjid={masjid}
                     pinned={pinned}
@@ -181,15 +187,12 @@ export function MasjidTable({
                 <DailyGrid daily={schedule.daily} />
               ) : (
                 <p className="text-sm">
-                  {view === "daily" && masjid.jumuahOnly && "Jumu‘ah only · "}
-                  {shown.times === "jumuah" && schedule.jumuah ? (
-                    <JumuahTimes
-                      {...schedule.jumuah}
-                      states={schedule.jumuahStates}
-                    />
-                  ) : (
-                    <Check masjid={masjid} />
-                  )}
+                  <JumuahOrCheck
+                    masjid={masjid}
+                    schedule={schedule}
+                    shown={shown}
+                    prefixed={namesJumuahOnly(masjid, view)}
+                  />
                 </p>
               )}
               {shown.change && (
@@ -249,9 +252,7 @@ export function MasjidTable({
             const { masjid } = row;
             const open = openId === masjid.id;
             const shown = shownFor(masjid, row.schedule, view);
-            const marker = now
-              ? checkedMarker(now.date, shown, shown.checked)
-              : null;
+            const marker = markerFor(now, shown, "times");
             const pinned = pins.includes(masjid.id);
             return (
               <Fragment key={masjid.id}>
@@ -276,7 +277,9 @@ export function MasjidTable({
                       <span>
                         {masjid.name}
                         <PlaceLine
-                          {...row}
+                          masjid={masjid}
+                          shown={shown}
+                          miles={row.miles}
                           view={view}
                           className="block sm:text-sm"
                           areaClassName="whitespace-normal"
@@ -297,7 +300,7 @@ export function MasjidTable({
                   <Cells {...row} view={view} shown={shown} />
                   <TableCell className="pr-3 text-right">
                     <div className="flex justify-end">
-                      <Directions {...row} view={view} />
+                      <Directions masjid={masjid} venue={shown.venue} />
                       <PinButton
                         masjid={masjid}
                         pinned={pinned}

@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/collapsible";
 import type { Masjid } from "@/lib/masjid-schema";
 import type { Schedule } from "@/lib/schedule";
-import { changeLines, checkedMarker, shownFor, type View } from "@/lib/shown";
+import { markerFor, shownFor, type View } from "@/lib/shown";
 import type { Now } from "@/lib/time";
 import {
   ArabicName,
@@ -39,12 +39,7 @@ export function PinnedCard({
   onPin: () => void;
 }) {
   const shown = shownFor(masjid, schedule, view);
-  const marker = checkedMarker(
-    now.date,
-    shown,
-    shown.checked,
-    shown.next?.checked,
-  );
+  const marker = markerFor(now, shown, "both");
   const headingId = `pinned-${masjid.id}`;
 
   return (
@@ -73,7 +68,7 @@ export function PinnedCard({
           <div className="mt-1 flex flex-col items-start font-bold">
             <PlaceLine
               masjid={masjid}
-              schedule={schedule}
+              shown={shown}
               miles={miles}
               view={view}
               areaClassName="group-has-aria-expanded/card:whitespace-normal"
@@ -85,8 +80,7 @@ export function PinnedCard({
           <div className="absolute top-0 right-0 flex gap-1.5 @max-[18rem]/head:static @max-[18rem]/head:mt-2">
             <Directions
               masjid={masjid}
-              schedule={schedule}
-              view={view}
+              venue={shown.venue}
               prominent
               iconOnly
             />
@@ -110,7 +104,7 @@ export function PinnedCard({
             <Check masjid={masjid} />
           </p>
         )}
-        {changeLines(schedule).map((line) => (
+        {shown.changes.map((line) => (
           <p key={line} className="text-sm font-semibold">
             {line}
           </p>

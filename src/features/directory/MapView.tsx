@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { checkedMarker, shownFor, type View } from "@/lib/shown";
+import { markerFor, shownFor, type Shown, type View } from "@/lib/shown";
 import type { Now } from "@/lib/time";
 import { Directions, JumuahLine, PinButton } from "./MasjidDetail";
 import type { Row } from "./MasjidTable";
@@ -35,23 +35,14 @@ export type MapViewProps = {
 /** When can I pray there, in the schedule being viewed. */
 function MapTimes({
   row: { masjid, schedule },
-  view,
+  shown,
   now,
 }: {
   row: Row;
-  view: View;
+  shown: Shown;
   now: Now | null;
 }) {
-  const shown = shownFor(masjid, schedule, view);
-  const marker = now
-    ? checkedMarker(
-        now.date,
-        shown,
-        shown.times === "jumuah"
-          ? shown.checked
-          : (shown.next?.checked ?? shown.checked),
-      )
-    : null;
+  const marker = markerFor(now, shown, "next");
   return (
     <div>
       {shown.times === "jumuah" ? (
@@ -84,6 +75,7 @@ export default function MapView({
   const [selected, setSelected] = useState<string | null>(null);
   const located = rows.map((row) => row.masjid).filter((m) => m.location);
   const active = rows.find((row) => row.masjid.id === selected);
+  const activeShown = active && shownFor(active.masjid, active.schedule, view);
   function select(id: string) {
     setSelected(id);
     const { lng, lat } = located.find((m) => m.id === id)!.location!;
@@ -148,7 +140,7 @@ export default function MapView({
             );
           })}
         </Map>
-        {active && (
+        {active && activeShown && (
           <Card
             aria-live="polite"
             className="absolute inset-x-2 bottom-10 z-10 max-w-sm gap-1 p-3"
@@ -170,9 +162,13 @@ export default function MapView({
                 <XIcon aria-hidden="true" />
               </Button>
             </div>
-            <MapTimes row={active} view={view} now={now} />
+            <MapTimes row={active} shown={activeShown} now={now} />
             <div className="flex flex-wrap gap-1">
-              <Directions {...active} view={view} prominent />
+              <Directions
+                masjid={active.masjid}
+                venue={activeShown.venue}
+                prominent
+              />
               <PinButton
                 masjid={active.masjid}
                 pinned={pins.includes(active.masjid.id)}

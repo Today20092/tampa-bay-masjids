@@ -13,14 +13,13 @@ import { SITE } from "@/data/site";
 import { formatMiles } from "@/lib/distance";
 import { directionsUrl, masjidPath, masjidUrl, reportUrl } from "@/lib/links";
 import type { Masjid } from "@/lib/masjid-schema";
-import type { Schedule } from "@/lib/schedule";
-import { shownFor, type View } from "@/lib/shown";
+import { jumuahLead, type Schedule } from "@/lib/schedule";
+import type { Shown, Venue, View } from "@/lib/shown";
 import { formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { JUMUAH_ONLY } from "@/lib/wording";
 import { ShareButton } from "./ShareButton";
 import { Check, DailyGrid, JumuahTimes } from "./Times";
-
-const KIND = { khutbah: "khutbah", start: "starts", iqama: "iqama" };
 
 /** A card's square action: the icon shows, the label stays for screen readers. */
 const ICON_ONLY = "size-11 px-0";
@@ -28,21 +27,15 @@ const ICON_ONLY = "size-11 px-0";
 /** Goes where the shown times are prayed: the Jumu‘ah venue when its times are the ones shown. */
 export function Directions({
   masjid,
-  schedule,
-  view,
+  venue,
   prominent = false,
   iconOnly = false,
 }: {
   masjid: Masjid;
-  schedule: Schedule;
-  view: View;
+  venue?: Venue;
   prominent?: boolean;
   iconOnly?: boolean;
 }) {
-  const venue =
-    shownFor(masjid, schedule, view).times === "jumuah"
-      ? schedule.jumuah?.venue
-      : undefined;
   return (
     <a
       className={cn(
@@ -77,14 +70,14 @@ export function Directions({
  */
 export function PlaceLine({
   masjid,
-  schedule,
+  shown,
   miles,
   view,
   className,
   areaClassName,
 }: {
   masjid: Masjid;
-  schedule: Schedule;
+  shown: Shown;
   miles?: number;
   view: View;
   className?: string;
@@ -92,7 +85,7 @@ export function PlaceLine({
 }) {
   if (!masjid.area && miles === undefined) return null;
   // Distance is to the masjid's map point, which is not where an off-site Jumu‘ah meets.
-  const to = view === "jumuah" && schedule.jumuah?.venue ? " to masjid" : "";
+  const to = view === "jumuah" && shown.venue ? " to masjid" : "";
   return (
     <span
       className={cn(
@@ -141,8 +134,8 @@ export function JumuahLine({
   return (
     <p className="text-sm">
       {masjid.jumuahOnly
-        ? "Jumu‘ah only · "
-        : `Jumu‘ah ${timeIs ? `${KIND[timeIs]} ` : ""}`}
+        ? JUMUAH_ONLY
+        : `Jumu‘ah ${timeIs ? `${jumuahLead(timeIs)} ` : ""}`}
       {schedule.jumuah ? (
         <JumuahTimes
           {...schedule.jumuah}

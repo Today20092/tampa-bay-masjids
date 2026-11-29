@@ -65,6 +65,11 @@ export function jumuahTimeKind(
   }
 }
 
+/** The word after "Jumu‘ah" in a Jumu‘ah line: "Jumu‘ah khutbah 1:15". */
+export function jumuahLead(timeIs: "khutbah" | "start" | "iqama"): string {
+  return { khutbah: "khutbah", start: "starts", iqama: "iqama" }[timeIs];
+}
+
 /** `now` is null until the browser knows the date, so nothing can be shown as current. */
 export function scheduleFor(masjid: Masjid, now: Now | null): Schedule {
   const special = specialPrayersFor(masjid, now);
