@@ -76,6 +76,11 @@ checks or the deploy fail, report that. This does not apply to Grok Bot.
   `iqama` or `jumuah` block applies unchanged. Recheck before the last period ends when no
   following period or still-fresh block covers the days after it.
 
+- A masjid may list `eid` (each with `eid` of `fitr` or `adha`, `date`, `times`, optional `venue`,
+  `source` and `checked`; shown from 14 days before `date` through it) and `ramadan` (`from`, `to`,
+  `taraweeh` and/or `qiyam`, with the period limits above; shown from `from` through `to`). Neither
+  is allowed with `comingSoon`.
+
 Each record requires `order`, `name`, and `address`; do not infer a city or ZIP. Arabic names need
 `nameSource`. `mapsPlaceId` (the Google Maps place ID) must be owner-confirmed; `website` must be the masjid's own resolving HTTPS
 site. `jumuahOnly: true` cannot include `iqama` or `iqamaPeriods`. `comingSoon: true` (a masjid that has not started formal prayers) cannot include any times or periods. `jumuah.venue` (`name`, `address`, and an optional owner-confirmed `mapsPlaceId`) is for Jumu‘ah held away from the masjid's address; Directions goes there wherever those times are shown. `jumuah.timeIs` (`khutbah`, `start` or `iqama`) is what the source calls the listed times; omit it when the source does not say. Times use 24-hour Tampa wall-clock text, except
