@@ -1,3 +1,4 @@
+import { FOCUS } from "@/lib/focus";
 import { Clock3Icon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import {
@@ -50,7 +51,7 @@ export function PinnedCard({
         <div className="relative">
           <h3 id={headingId} className="text-lg font-bold">
             <CollapsibleTrigger
-              data-key={`row-${masjid.id}`}
+              data-key={FOCUS.row(masjid.id)}
               className={HEAD.card.trigger}
             >
               <HeadName masjid={masjid} size="card" />

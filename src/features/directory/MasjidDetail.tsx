@@ -1,3 +1,4 @@
+import { FOCUS } from "@/lib/focus";
 import {
   BookOpenIcon,
   GlobeIcon,
@@ -243,7 +244,7 @@ export function PinButton({
   onPin,
   compact = false,
   iconOnly = false,
-  focusKey = `pin-${masjid.id}`,
+  focusKey = FOCUS.pin(masjid.id),
 }: {
   masjid: Masjid;
   pinned: boolean;

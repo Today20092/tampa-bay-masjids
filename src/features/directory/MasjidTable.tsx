@@ -1,3 +1,4 @@
+import { FOCUS } from "@/lib/focus";
 import { ChevronDownIcon } from "lucide-react";
 import { Fragment } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -152,7 +153,7 @@ export function MasjidTable({
               <div className="relative">
                 <CollapsibleTrigger
                   className="group/row flex w-full flex-col items-stretch gap-1 text-left font-semibold"
-                  data-key={`row-${masjid.id}`}
+                  data-key={FOCUS.row(masjid.id)}
                 >
                   <span className={HEAD.list.row}>
                     <HeadName masjid={masjid} size="list" />
@@ -257,7 +258,7 @@ export function MasjidTable({
                       type="button"
                       className="group/row flex min-h-12 w-full min-w-22 cursor-pointer items-center gap-1 py-1.5 pr-2 pl-2 text-left text-xs font-semibold hover:bg-muted aria-expanded:bg-muted sm:min-h-14 sm:gap-2 sm:pl-4 sm:text-sm -outline-offset-3!"
                       aria-expanded={open}
-                      data-key={`row-${masjid.id}`}
+                      data-key={FOCUS.row(masjid.id)}
                       aria-controls={open ? `detail-${masjid.id}` : undefined}
                       onClick={() => onToggle(masjid.id)}
                     >
