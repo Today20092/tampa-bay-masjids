@@ -58,4 +58,7 @@ The combined mockup (`prototype/home-combined.html`) is approved for a local bui
 - **What's new:** `/whats-new/`, linked from the footer, lists visitor-facing changes by the day they shipped, labelled New, Improved, Fixed or Masjid. Entries are written by hand in `src/data/whats-new.ts`.
 - **Coverage (2026-11-29):** the list now reaches beyond the first masjids into Pinellas, Sarasota and southern Hillsborough. A place is listed once its own channel confirms it; times are added only where that channel states them clearly.
 - **Eid and Ramadan (2026-11-29):** a masjid's confirmed Eid prayer shows from 14 days before it through the day, and taraweeh or qiyam only during their dates. With nothing current, the site shows nothing about them.
+- **Upcoming change (2026-11-29):** when a dated period starting within seven days differs from today's confirmed times, the card, row and masjid page say so.
+- **Masjid pages (2026-11-29):** `/masjids/<id>/` shows one masjid for search engines and links, with times worked out in the browser; `/sitemap.xml` lists the pages. Share links stay `/#<id>`.
+- **Print (2026-11-29):** printing the home page gives the chosen table for every masjid, black on white, with each check date and the last date to trust it.
 - No commit, GitHub repository or deployment until the owner has seen the local site.

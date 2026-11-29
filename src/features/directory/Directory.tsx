@@ -14,6 +14,7 @@ import { byDistance } from "@/lib/distance";
 import { readPins, writePins } from "@/lib/pins";
 import { scheduleFor } from "@/lib/schedule";
 import { formatDateWithYear } from "@/lib/time";
+import { cn } from "@/lib/utils";
 import {
   closeSearch,
   FIRST_VISIT,
@@ -94,6 +95,7 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
   const { searching, showSearch, pinned, rows } = listing(visit, all);
   // Paper lists every masjid; on screen the pinned ones sit in the cards instead.
   const printed = searching ? rows : all;
+  const allPinned = rows.length === 0 && !searching;
   const checked = checkedRange(
     rows.flatMap(
       (row) => shownFor(row.masjid, row.schedule, view).checked ?? [],
@@ -253,117 +255,121 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
         {status}
       </p>
 
-      {rows.length === 0 && !searching ? (
-        <p className="text-xs text-muted-foreground">Every masjid is pinned.</p>
-      ) : (
-        <div className="flex flex-col gap-4">
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-              <h2 className="text-lg font-semibold tracking-tight">
-                {view === "daily" ? "Daily iqama times" : "Jumu‘ah times"}
-              </h2>
-              <div className="flex flex-wrap gap-2 print:hidden">
-                <Button
-                  variant="outline"
-                  size="touch"
-                  className="font-semibold"
-                  onClick={() => window.print()}
-                >
-                  <PrinterIcon aria-hidden="true" />
-                  Print
-                </Button>
-                <Button
-                  variant="outline"
-                  size="touch"
-                  data-key="nearest"
-                  aria-pressed={nearest.on}
-                  className="font-semibold aria-pressed:border-primary aria-pressed:bg-muted aria-pressed:text-primary aria-pressed:shadow-pressed forced-colors:aria-pressed:border-4"
-                  onClick={nearest.toggle}
-                >
-                  {nearest.finding ? (
-                    // The status line below speaks the progress.
-                    <Spinner
-                      role={undefined}
-                      aria-label={undefined}
-                      aria-hidden="true"
-                      className="motion-reduce:animate-none"
-                    />
-                  ) : (
-                    <LocateFixedIcon aria-hidden="true" />
-                  )}
-                  Nearest
-                </Button>
-              </div>
-            </div>
-            {/* Only a failure or an old position is shown: the button and the miles show the rest. */}
-            <div
-              className={
-                nearest.failed || nearest.old
-                  ? "flex flex-wrap items-center gap-x-2 pt-2 text-xs text-muted-foreground print:hidden"
-                  : "sr-only print:hidden"
-              }
-            >
-              <p role="status">{nearest.message}</p>
-              {nearest.old && (
-                <Button
-                  variant="link"
-                  size="touch"
-                  className="text-xs sm:text-xs"
-                  onClick={() => {
-                    // This button goes away, so focus moves to Nearest.
-                    focusKey.current = "nearest";
-                    nearest.locate();
-                  }}
-                >
-                  Update location
-                </Button>
-              )}
+      {allPinned && (
+        <p className="text-xs text-muted-foreground print:hidden">
+          Every masjid is pinned.
+        </p>
+      )}
+      {/* Paper still lists everyone when the screen has only pinned cards. */}
+      <div
+        className={cn("flex flex-col gap-4", allPinned && "hidden print:flex")}
+      >
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <h2 className="text-lg font-semibold tracking-tight">
+              {view === "daily" ? "Daily iqama times" : "Jumu‘ah times"}
+            </h2>
+            <div className="flex flex-wrap gap-2 print:hidden">
+              <Button
+                variant="outline"
+                size="touch"
+                className="font-semibold"
+                onClick={() => window.print()}
+              >
+                <PrinterIcon aria-hidden="true" />
+                Print
+              </Button>
+              <Button
+                variant="outline"
+                size="touch"
+                data-key="nearest"
+                aria-pressed={nearest.on}
+                className="font-semibold aria-pressed:border-primary aria-pressed:bg-muted aria-pressed:text-primary aria-pressed:shadow-pressed forced-colors:aria-pressed:border-4"
+                onClick={nearest.toggle}
+              >
+                {nearest.finding ? (
+                  // The status line below speaks the progress.
+                  <Spinner
+                    role={undefined}
+                    aria-label={undefined}
+                    aria-hidden="true"
+                    className="motion-reduce:animate-none"
+                  />
+                ) : (
+                  <LocateFixedIcon aria-hidden="true" />
+                )}
+                Nearest
+              </Button>
             </div>
           </div>
-          {now && (
-            <p className="hidden print:block">
-              Printed {formatDateWithYear(now.date)}. Times change; check{" "}
-              {SITE.url.replace("https://", "")} or the masjid.
-            </p>
-          )}
-          {rows.length ? (
-            <MasjidTable
-              rows={printed}
-              searching={searching}
-              view={view}
-              now={now}
-              openId={openId}
-              pins={pins}
-              onToggle={(id) => setVisit(toggleOpen(visit, id))}
-              onPin={(id) => pin(id)}
-            />
-          ) : (
-            <Empty className="gap-4 p-4 md:py-4">
-              <EmptyDescription className="text-foreground">
-                No masjid matches your search.
-              </EmptyDescription>
-              <EmptyContent>
-                <Button
-                  variant="outline"
-                  size="touch"
-                  className="w-full font-semibold"
-                  onClick={() => {
-                    search("");
-                    searchRef.current?.focus();
-                  }}
-                >
-                  Clear search
-                </Button>
-              </EmptyContent>
-            </Empty>
-          )}
-          {checked && (
-            <p className="text-xs text-muted-foreground print:hidden">
-              Times checked {checked}. Tap a masjid for its source.
-            </p>
-          )}
+          {/* Only a failure or an old position is shown: the button and the miles show the rest. */}
+          <div
+            className={
+              nearest.failed || nearest.old
+                ? "flex flex-wrap items-center gap-x-2 pt-2 text-xs text-muted-foreground print:hidden"
+                : "sr-only print:hidden"
+            }
+          >
+            <p role="status">{nearest.message}</p>
+            {nearest.old && (
+              <Button
+                variant="link"
+                size="touch"
+                className="text-xs sm:text-xs"
+                onClick={() => {
+                  // This button goes away, so focus moves to Nearest.
+                  focusKey.current = "nearest";
+                  nearest.locate();
+                }}
+              >
+                Update location
+              </Button>
+            )}
+          </div>
         </div>
-      )}
+        {now && (
+          <p className="hidden print:block">
+            Printed {formatDateWithYear(now.date)}. Times change; check{" "}
+            {SITE.url.replace("https://", "")} or the masjid.
+          </p>
+        )}
+        {rows.length || !searching ? (
+          <MasjidTable
+            rows={printed}
+            searching={searching}
+            view={view}
+            now={now}
+            openId={openId}
+            pins={pins}
+            onToggle={(id) => setVisit(toggleOpen(visit, id))}
+            onPin={(id) => pin(id)}
+          />
+        ) : (
+          <Empty className="gap-4 p-4 md:py-4">
+            <EmptyDescription className="text-foreground">
+              No masjid matches your search.
+            </EmptyDescription>
+            <EmptyContent>
+              <Button
+                variant="outline"
+                size="touch"
+                className="w-full font-semibold"
+                onClick={() => {
+                  search("");
+                  searchRef.current?.focus();
+                }}
+              >
+                Clear search
+              </Button>
+            </EmptyContent>
+          </Empty>
+        )}
+        {checked && (
+          <p className="text-xs text-muted-foreground print:hidden">
+            Times checked {checked}. Tap a masjid for its source.
+          </p>
+        )}
+      </div>
       <div className="py-2 print:hidden">
         <ShareButton className="w-full sm:w-fit" />
       </div>

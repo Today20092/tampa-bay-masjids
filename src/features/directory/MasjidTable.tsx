@@ -143,6 +143,7 @@ export function MasjidTable({
   const caption = view === "daily" ? "Daily iqama times" : "Jumu‘ah times";
   const sticky = "sticky left-0 z-10";
   const hiddenOnScreen = (id: string) => !searching && pins.includes(id);
+  const onScreen = rows.filter((row) => !hiddenOnScreen(row.masjid.id));
 
   return (
     <div className="@container/directory">
@@ -150,7 +151,7 @@ export function MasjidTable({
         render={<ul aria-label={caption} />}
         className="divide-y @min-[42rem]/directory:hidden print:hidden"
       >
-        {rows.map((row) => {
+        {onScreen.map((row) => {
           const { masjid, schedule } = row;
           const open = openId === masjid.id;
           const shown = shownFor(masjid, schedule, view);
@@ -164,10 +165,7 @@ export function MasjidTable({
               open={open}
               onOpenChange={() => onToggle(masjid.id)}
               render={<li />}
-              className={cn(
-                "flex flex-col gap-2 px-3 py-3",
-                hiddenOnScreen(masjid.id) && "hidden",
-              )}
+              className="flex flex-col gap-2 px-3 py-3"
             >
               {/* The icons overlay the button's first line, so the location keeps the full width. */}
               <div className="relative">
@@ -318,6 +316,17 @@ export function MasjidTable({
                           </span>
                         )}
                         <PrintDates schedule={row.schedule} shown={shown} />
+                        {[masjid.note, shown.change].map(
+                          (line) =>
+                            line && (
+                              <span
+                                key={line}
+                                className="hidden font-normal print:block"
+                              >
+                                {line}
+                              </span>
+                            ),
+                        )}
                       </span>
                     </button>
                   </TableHead>
@@ -334,13 +343,10 @@ export function MasjidTable({
                     </div>
                   </TableCell>
                 </TableRow>
-                {open && (
+                {open && !hiddenOnScreen(masjid.id) && (
                   <TableRow
                     id={`detail-${masjid.id}`}
-                    className={cn(
-                      "border-row hover:bg-transparent print:hidden",
-                      hiddenOnScreen(masjid.id) && "hidden",
-                    )}
+                    className="border-row hover:bg-transparent print:hidden"
                   >
                     <TableCell
                       colSpan={columns.length + 2}
