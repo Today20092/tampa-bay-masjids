@@ -1,3 +1,4 @@
+import { FOCUS } from "./focus";
 import type { Masjid } from "./masjid-schema";
 import { togglePin } from "./pins";
 import { matches, normalize } from "./search";
@@ -65,20 +66,20 @@ export function pin(
     return { visit: { ...next, searchOpen }, focus: null, status };
   }
   const after = wasPinned ? next : { ...next, query: "", searchOpen: false };
-  return { visit: after, focus: `pin-${masjid.id}`, status };
+  return { visit: after, focus: FOCUS.pin(masjid.id), status };
 }
 
 export function openSearch(visit: Visit): Focus {
   return {
     visit: { ...visit, searchOpen: true },
-    focus: "directory-search-input",
+    focus: FOCUS.searchInput,
   };
 }
 
 export function closeSearch(visit: Visit): Focus {
   return {
     visit: { ...visit, query: "", openId: null, searchOpen: false },
-    focus: "open-search",
+    focus: FOCUS.openSearch,
   };
 }
 
