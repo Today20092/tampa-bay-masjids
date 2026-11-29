@@ -1,7 +1,7 @@
 import { Clock3Icon } from "lucide-react";
 import type { Masjid } from "@/lib/masjid-schema";
 import { scheduleFor } from "@/lib/schedule";
-import { changeLines, checkedMarker, shownFor, type View } from "@/lib/shown";
+import { markerFor, shownFor, type View } from "@/lib/shown";
 import { Check, DailyGrid } from "./Times";
 import {
   JumuahLine,
@@ -20,12 +20,7 @@ export default function MasjidTimes({ masjid }: { masjid: Masjid }) {
   // The same default as the directory: Jumu‘ah on Friday, daily otherwise.
   const view: View = now.friday ? "jumuah" : "daily";
   const shown = shownFor(masjid, schedule, view);
-  const marker = checkedMarker(
-    now.date,
-    shown,
-    shown.checked,
-    shown.next?.checked,
-  );
+  const marker = markerFor(now, shown, "both");
   const jumuah = masjid.jumuahOnly || view === "jumuah";
 
   return (
@@ -49,7 +44,7 @@ export default function MasjidTimes({ masjid }: { masjid: Masjid }) {
           <Check masjid={masjid} />
         </p>
       )}
-      {changeLines(schedule).map((line) => (
+      {shown.changes.map((line) => (
         <p key={line} className="text-sm font-semibold">
           {line}
         </p>

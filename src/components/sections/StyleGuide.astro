@@ -23,7 +23,6 @@ import { SpecialTimes } from "@/features/directory/SpecialTimes";
 import { Check, DailyGrid, JumuahTimes } from "@/features/directory/Times";
 import Controls from "@/features/style-guide/Controls";
 import { getMasjids } from "@/lib/masjids";
-import { scheduleFor } from "@/lib/schedule";
 import css from "@/styles/global.css?raw";
 
 // Read from the token file at build time, so this page cannot drift from it.
@@ -100,7 +99,6 @@ const STATUS = ["success", "info", "warning", "destructive"];
 
 const masjids = await getMasjids();
 const sample = masjids[0];
-const schedule = scheduleFor(sample, null);
 
 // Invented values, shown only to draw the components.
 const daily = [
@@ -298,9 +296,9 @@ const row = "flex flex-wrap items-center gap-3";
 </div>
 <p class={label}>Masjid actions</p>
 <div class={row}>
-  <Directions masjid={sample} schedule={schedule} view="daily" prominent />
-  <Directions masjid={sample} schedule={schedule} view="daily" />
-  <Directions masjid={sample} schedule={schedule} view="daily" iconOnly />
+  <Directions masjid={sample} prominent />
+  <Directions masjid={sample} />
+  <Directions masjid={sample} iconOnly />
   <PinButton
     masjid={sample}
     pinned={false}

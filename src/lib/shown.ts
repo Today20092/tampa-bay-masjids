@@ -1,9 +1,17 @@
 import { needsDateMarker } from "./freshness";
 import type { Masjid } from "./masjid-schema";
 import type { Schedule } from "./schedule";
-import { formatDate, formatTime } from "./time";
+import { formatDate, formatTime, type Now } from "./time";
 
 export type View = "daily" | "jumuah";
+
+export type Venue = NonNullable<NonNullable<Masjid["jumuah"]>["venue"]>;
+
+/**
+ * Which dates a surface's stale marker reads: the times it lists, those plus its
+ * next line, or its next line first (the map shows only that line).
+ */
+export type MarkScope = "times" | "both" | "next";
 
 export interface Shown {
   /** Which confirmed set is shown: daily iqama, Jumu‘ah, or neither (then "Check with the masjid"). */
@@ -14,6 +22,10 @@ export interface Shown {
   next: { line: string; checked?: string } | null;
   /** "From Mon, Dec 7: Asr 3:45 PM" when a dated change is coming in the view. */
   change?: string;
+  /** Every upcoming change line, daily first; a card or the masjid page lists them all. */
+  changes: string[];
+  /** Where Directions goes: the Jumu‘ah venue when Jumu‘ah times are shown. */
+  venue?: Venue;
 }
 
 const weekdayDate = new Intl.DateTimeFormat("en-US", {
@@ -45,8 +57,8 @@ function changeLine(schedule: Schedule, kind: "daily" | "jumuah") {
   return undefined;
 }
 
-/** Every change line a masjid has, for its pinned card. */
-export function changeLines(schedule: Schedule): string[] {
+/** Every change line a masjid has, daily first. */
+function allChanges(schedule: Schedule): string[] {
   return (["daily", "jumuah"] as const).flatMap(
     (kind) => changeLine(schedule, kind) ?? [],
   );
@@ -111,6 +123,8 @@ export function shownFor(
         : {}),
       next: null,
       change: changeLine(schedule, "jumuah"),
+      changes: allChanges(schedule),
+      venue: jumuah?.venue,
     };
   }
   const line = nextLine(schedule);
@@ -121,6 +135,7 @@ export function shownFor(
       ? { period: periodName(schedule.iqamaSpan) }
       : {}),
     change: changeLine(schedule, "daily"),
+    changes: allChanges(schedule),
     next: line
       ? {
           line,
@@ -135,15 +150,24 @@ export function shownFor(
 
 /**
  * The attention line under a schedule. A dated period names itself
- * ("Dec 7–13 schedule") once its check is old enough to mark.
+ * ("Dec 7–13 schedule") once its check is old enough to mark. Null until the
+ * browser knows the date.
  */
-export function checkedMarker(
-  today: string,
+export function markerFor(
+  now: Now | null,
   shown: Shown,
-  ...dates: (string | undefined)[]
+  scope: MarkScope,
 ): string | null {
+  if (!now) return null;
+  const today = now.date;
   if (shown.period && shown.checked && needsDateMarker(shown.checked, today))
     return shown.period;
+  const dates =
+    scope === "times"
+      ? [shown.checked]
+      : scope === "both"
+        ? [shown.checked, shown.next?.checked]
+        : [shown.next?.checked ?? shown.checked];
   const marked = dateToMark(today, ...dates);
   return marked ? `Checked ${formatDate(marked)}` : null;
 }

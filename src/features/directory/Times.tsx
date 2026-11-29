@@ -7,8 +7,9 @@ import {
   type Schedule,
   type State,
 } from "@/lib/schedule";
+import type { Shown } from "@/lib/shown";
 import { formatTime } from "@/lib/time";
-import { CHECK, COMING_SOON } from "@/lib/wording";
+import { CHECK, COMING_SOON, JUMUAH_ONLY } from "@/lib/wording";
 import { cn } from "@/lib/utils";
 
 /** A dash with a spoken explanation, for Friday's Dhuhr. */
@@ -119,6 +120,33 @@ export function JumuahTimes({
           <span className="block font-semibold">At {venue.name}</span>
           {venue.address}
         </a>
+      )}
+    </>
+  );
+}
+
+/**
+ * The Jumu‘ah times a table cell or list row shows, or the Check notice. `prefixed`
+ * leads with the Jumu‘ah-only name where the surface does not already say Jumu‘ah.
+ */
+export function JumuahOrCheck({
+  masjid,
+  schedule,
+  shown,
+  prefixed,
+}: {
+  masjid: Masjid;
+  schedule: Schedule;
+  shown: Shown;
+  prefixed: boolean;
+}) {
+  return (
+    <>
+      {prefixed && JUMUAH_ONLY}
+      {shown.times === "jumuah" && schedule.jumuah ? (
+        <JumuahTimes {...schedule.jumuah} states={schedule.jumuahStates} />
+      ) : (
+        <Check masjid={masjid} />
       )}
     </>
   );
