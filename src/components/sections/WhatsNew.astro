@@ -10,9 +10,9 @@ import { CHANGES, type Change } from "@/data/whats-new";
 
 // The label carries the meaning; the colour only helps scanning.
 const KINDS: Record<Change["kind"], { label: string; className: string }> = {
-  new: { label: "New", className: "bg-success text-success-foreground" },
-  improved: { label: "Improved", className: "bg-info text-info-foreground" },
-  fixed: { label: "Fixed", className: "bg-warning text-warning-foreground" },
+  new: { label: "New", className: "bg-success/8 text-success-foreground" },
+  improved: { label: "Improved", className: "bg-info/8 text-info-foreground" },
+  fixed: { label: "Fixed", className: "bg-warning/8 text-warning-foreground" },
   masjid: {
     label: "Masjid",
     className: "bg-secondary text-secondary-foreground",

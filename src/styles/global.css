@@ -47,6 +47,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -153,14 +154,7 @@
   --sunlight-500: #e89140;
   --white: #ffffff;
   --black: #000000;
-  /* Soft fills behind the status labels. */
-  --green-100: #d9ecdf;
   --green-300: #8fd9b0;
-  --green-950: #12301f;
-  --blue-100: #dbe4f7;
-  --blue-950: #172746;
-  --rust-100: #f7ddcc;
-  --rust-950: #3a1d14;
 
   --background: var(--paper-200);
   --foreground: var(--ink-900);
@@ -177,6 +171,7 @@
   --accent: var(--paper-300);
   --accent-foreground: var(--ink-900);
   --destructive: var(--red-700);
+  --destructive-foreground: var(--red-700);
   --border: var(--paper-500);
   --input: var(--paper-700);
   --ring: var(--copper-700);
@@ -184,11 +179,11 @@
   --gold-foreground: var(--pine-950);
   --past: var(--ink-400);
   --attention: var(--rust-700);
-  --success: var(--green-100);
+  --success: var(--green-800);
   --success-foreground: var(--green-800);
-  --info: var(--blue-100);
+  --info: var(--ink-blue-700);
   --info-foreground: var(--ink-blue-700);
-  --warning: var(--rust-100);
+  --warning: var(--rust-700);
   --warning-foreground: var(--rust-700);
   --row: var(--paper-400);
   --detail: var(--paper-100);
@@ -259,16 +254,17 @@
     --accent: var(--night-700);
     --accent-foreground: var(--night-50);
     --destructive: var(--coral-300);
+    --destructive-foreground: var(--coral-300);
     --border: var(--night-700);
     --input: var(--night-500);
     --ring: var(--blue-300);
     --past: var(--night-400);
     --attention: var(--coral-400);
-    --success: var(--green-950);
+    --success: var(--green-300);
     --success-foreground: var(--green-300);
-    --info: var(--blue-950);
+    --info: var(--blue-300);
     --info-foreground: var(--blue-300);
-    --warning: var(--rust-950);
+    --warning: var(--coral-400);
     --warning-foreground: var(--coral-400);
     --row: var(--night-750);
     --detail: var(--night-850);

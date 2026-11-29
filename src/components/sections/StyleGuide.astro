@@ -61,7 +61,7 @@ const GROUPS: [string, string, string[]][] = [
   ],
   [
     "Alerts and status",
-    "Soft fills for labels, plus the colours for errors and notices.",
+    "Solid colours for labels, errors and notices. Their text sits on a faint tint.",
     ["success", "info", "warning", "destructive", "attention"],
   ],
   [
@@ -92,7 +92,9 @@ const groups = [
     rest,
   ] as [string, string, string[]],
 ];
-const TEXT_TOKENS = ["destructive", "attention", "friday", "past"];
+const TEXT_TOKENS = ["attention", "friday", "past"];
+// Each has a foreground token; its swatch shows the fill and its text on the 8% tint.
+const STATUS = ["success", "info", "warning", "destructive"];
 
 const masjids = await getMasjids();
 const sample = masjids[0];
@@ -170,18 +172,36 @@ const row = "flex flex-wrap items-center gap-3";
       {names.map((name) => {
         const on = tokens.includes(textOn(name)) ? textOn(name) : null;
         const asText = TEXT_TOKENS.includes(name);
+        // A status colour is a solid fill and its text is drawn on the 8% tint: show both roles.
+        const status = STATUS.includes(name);
         return (
           <li class="overflow-hidden rounded-lg border bg-card">
-            <div
-              class="flex h-20 items-end border-b p-3 text-base font-semibold"
-              style={
-                asText
-                  ? `color:var(--${name})`
-                  : `background:var(--${name});${on ? `color:var(--${on})` : ""}`
-              }
-            >
-              {asText ? "Sample text" : on ? "Aa text" : ""}
-            </div>
+            {status ? (
+              <div class="border-b">
+                <div
+                  class="h-6"
+                  style={`background:var(--${name})`}
+                  aria-hidden="true"
+                />
+                <div
+                  class="flex h-14 items-end p-3 text-base font-semibold"
+                  style={`background:color-mix(in srgb, var(--${name}) 8%, transparent);color:var(--${on})`}
+                >
+                  Sample text
+                </div>
+              </div>
+            ) : (
+              <div
+                class="flex h-20 items-end border-b p-3 text-base font-semibold"
+                style={
+                  asText
+                    ? `color:var(--${name})`
+                    : `background:var(--${name});${on ? `color:var(--${on})` : ""}`
+                }
+              >
+                {asText ? "Sample text" : on ? "Aa text" : ""}
+              </div>
+            )}
             <dl class="p-3 text-xs">
               {[name, ...(on ? [on] : [])].map((token) => (
                 <div class="mb-1">
@@ -325,21 +345,21 @@ const row = "flex flex-wrap items-center gap-3";
   <Badge
     size="pill"
     variant="plain"
-    className="w-22 bg-success font-semibold text-success-foreground"
+    className="w-22 bg-success/8 font-semibold text-success-foreground"
   >
     New
   </Badge>
   <Badge
     size="pill"
     variant="plain"
-    className="w-22 bg-info font-semibold text-info-foreground"
+    className="w-22 bg-info/8 font-semibold text-info-foreground"
   >
     Improved
   </Badge>
   <Badge
     size="pill"
     variant="plain"
-    className="w-22 bg-warning font-semibold text-warning-foreground"
+    className="w-22 bg-warning/8 font-semibold text-warning-foreground"
   >
     Fixed
   </Badge>
@@ -378,13 +398,13 @@ const row = "flex flex-wrap items-center gap-3";
       </Button>
     </EmptyContent>
   </Empty>
-  <p class="rounded-lg bg-success p-3 font-semibold text-success-foreground">
+  <p class="rounded-lg bg-success/8 p-3 font-semibold text-success-foreground">
     Success colours: link copied.
   </p>
-  <p class="rounded-lg bg-info p-3 font-semibold text-info-foreground">
+  <p class="rounded-lg bg-info/8 p-3 font-semibold text-info-foreground">
     Info colours: times change on Monday.
   </p>
-  <p class="rounded-lg bg-warning p-3 font-semibold text-warning-foreground">
+  <p class="rounded-lg bg-warning/8 p-3 font-semibold text-warning-foreground">
     Warning colours: check with the masjid.
   </p>
   <p class="rounded-lg border border-destructive p-3 font-semibold text-destructive">

@@ -146,6 +146,24 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+// Status colours are solid; their faint tints (bg-x/8) are mixed over the surface.
+const STATUSES = ["success", "info", "warning", "destructive"];
+const SURFACES = ["background", "card"];
+const TINTS = [0.04, 0.08, 0.16];
+
+function tint(hex: string, over: string, alpha: number): string {
+  const [a, b] = [hex, over].map((h) =>
+    [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)),
+  );
+  return (
+    "#" +
+    a
+      .map((v, i) => Math.round(alpha * v + (1 - alpha) * b[i]))
+      .map((v) => v.toString(16).padStart(2, "0"))
+      .join("")
+  );
+}
+
 function rawColourViolations(): string[] {
   const files = execFileSync("git", ["ls-files", "src"], {
     cwd: ROOT,
@@ -229,4 +247,32 @@ describe.each([
       `${fg} on ${bg}`,
     ).toBeGreaterThanOrEqual(3);
   });
+
+  it.each(
+    STATUSES.flatMap((s) =>
+      SURFACES.map((surface) => [`${s}-foreground`, surface]),
+    ),
+  )("status text %s on %s is at least 4.5:1", (fg, surface) => {
+    expect(
+      contrast(hexValue(t, fg), hexValue(t, surface)),
+      `${fg} on ${surface}`,
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(
+    STATUSES.flatMap((s) =>
+      SURFACES.flatMap((surface) =>
+        TINTS.map((alpha) => [s, surface, String(alpha)]),
+      ),
+    ),
+  )(
+    "status text on the %s tint over %s at alpha %s is at least 4.5:1",
+    (s, surface, alpha) => {
+      const fill = tint(hexValue(t, s), hexValue(t, surface), Number(alpha));
+      expect(
+        contrast(hexValue(t, `${s}-foreground`), fill),
+        `${s}-foreground on ${alpha} ${s} over ${surface}`,
+      ).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 });

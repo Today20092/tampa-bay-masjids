@@ -193,8 +193,14 @@ Rules for dark mode: feature code uses tokens only, never `dark:` classes or `.d
 - **Jumu‘ah** (`friday`): the selected Jumu‘ah schedule. Green in light, so it differs from the navy Daily tab; lamp gold in dark.
 - **Night blue and sunlight** (`sky`, `sky-foreground`, `sky-sun`, `sky-muted`): the sun panel and its text.
 - **Focus** (`ring`): 3px outline, 2px offset. Copper in light, blue in dark.
-- **Change labels** (`success`, `info`, `warning`, each with `-foreground`): New, Improved and Fixed on the What's new page; Masjid uses `secondary`. Each label has its word, so colour is never the only cue.
+- **Change labels** (`success`, `info`, `warning`): New, Improved and Fixed on the What's new page; Masjid uses `secondary`. Each label has its word, so colour is never the only cue.
 - `destructive` is unused by pages.
+
+**Status contract** (`success`, `info`, `warning`, `destructive`, the same convention as shadcn/ui and Cnippet UI):
+- `x` is the solid status colour. Use it for a fill, a strip or an icon. It also appears faintly as a background, as `bg-x/8`, and as a border, as `border-x/32`.
+- `x-foreground` is the text colour. Use it on the faint `bg-x/8` tint or directly on `background` or `card`. Never draw `x-foreground` on a solid `x` fill, because the two are the same colour.
+- Light: `success` and its foreground `green-800`; `info` `ink-blue-700`; `warning` `rust-700`; `destructive` `red-700`. Dark: `success` `green-300`; `info` `blue-300`; `warning` `coral-400`; `destructive` `coral-300`.
+- Feature code uses one tint strength in both themes (`bg-x/8 text-x-foreground`), with no `dark:` utilities. `src/lib/colors.test.ts` checks every foreground at 4%, 8% and 16% over `background` and `card`, in both themes, at 4.5:1.
 
 ### Named Rules
 
