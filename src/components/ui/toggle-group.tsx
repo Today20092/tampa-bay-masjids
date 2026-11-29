@@ -34,7 +34,7 @@ export function ToggleGroup({
         orientation === "horizontal"
           ? "*:pointer-coarse:after:min-w-auto"
           : "*:pointer-coarse:after:min-h-auto",
-        variant === "default"
+        variant !== "outline"
           ? "gap-0.5"
           : orientation === "horizontal"
             ? "*:not-first:rounded-s-none *:not-last:rounded-e-none *:not-first:border-s-0 *:not-last:border-e-0 *:not-first:not-data-[slot=separator]:before:inset-s-[-0.5px] *:not-last:not-data-[slot=separator]:before:inset-e-[-0.5px] *:not-first:before:rounded-s-none *:not-last:before:rounded-e-none"

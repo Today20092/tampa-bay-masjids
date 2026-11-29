@@ -7,6 +7,9 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 
+const outline =
+  "border-border bg-card text-foreground shadow-button-outline hover:bg-muted active:shadow-pressed data-pressed:bg-muted aria-expanded:bg-muted";
+
 export const buttonVariants = cva(
   "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-transparent bg-clip-padding font-medium text-sm outline-none transition-all pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 active:translate-y-px disabled:pointer-events-none disabled:opacity-64 data-loading:select-none data-loading:text-transparent [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
@@ -37,10 +40,11 @@ export const buttonVariants = cva(
         ghost:
           "hover:bg-muted hover:text-foreground data-pressed:bg-muted aria-expanded:bg-muted aria-expanded:text-foreground",
         link: "text-primary underline-offset-4 hover:underline data-pressed:underline",
-        outline:
-          "border-border bg-card text-foreground shadow-button-outline hover:bg-muted active:shadow-pressed data-pressed:bg-muted aria-expanded:bg-muted",
+        outline,
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/90 data-pressed:bg-secondary/90",
+        // An outline button that stays sunk while `aria-pressed` is true.
+        toggle: `${outline} aria-pressed:border-primary aria-pressed:bg-muted aria-pressed:text-primary aria-pressed:shadow-pressed forced-colors:aria-pressed:border-4`,
       },
     },
   },

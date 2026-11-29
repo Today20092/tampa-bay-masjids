@@ -22,6 +22,8 @@ export const toggleVariants = cva(
       variant: {
         default: "border-transparent",
         outline: "border-input bg-card",
+        // Flat underlined choice. The border grows where fills and colours are forced.
+        tab: "rounded-none border-0 border-b-2 border-transparent font-semibold text-muted-foreground hover:bg-transparent data-pressed:border-primary data-pressed:bg-transparent data-pressed:text-primary forced-colors:border-b-0 forced-colors:data-pressed:border-b-4",
       },
     },
   },

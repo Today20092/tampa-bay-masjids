@@ -44,14 +44,11 @@ export default function ThemeSwitch() {
           setChoice(value as Choice);
         }}
         size="touch"
+        variant="tab"
         className="flex-wrap gap-1"
       >
         {CHOICES.map(([value, label]) => (
-          <ToggleGroupItem
-            key={value}
-            value={value}
-            className="rounded-none! border-0 border-b-2 border-transparent font-semibold text-muted-foreground hover:bg-transparent data-pressed:border-primary data-pressed:bg-transparent data-pressed:text-primary forced-colors:border-b-0 forced-colors:data-pressed:border-b-4"
-          >
+          <ToggleGroupItem key={value} value={value}>
             {label}
           </ToggleGroupItem>
         ))}

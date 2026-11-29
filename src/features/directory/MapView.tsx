@@ -192,7 +192,8 @@ export default function MapView({
           <SelectLabel className="mb-0 text-sm font-semibold sm:text-sm">
             Choose a masjid
           </SelectLabel>
-          <SelectTrigger className="min-h-11 min-w-0 bg-card text-base sm:max-w-sm sm:text-base dark:bg-card">
+          {/* `!` also covers the component's own dark fill. */}
+          <SelectTrigger className="min-h-11 min-w-0 bg-card! text-base sm:max-w-sm sm:text-base">
             <SelectValue placeholder="Select a masjid" />
           </SelectTrigger>
           <SelectPopup alignItemWithTrigger={false}>
