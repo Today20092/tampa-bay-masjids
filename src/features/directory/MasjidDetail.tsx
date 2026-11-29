@@ -1,4 +1,6 @@
+import { FOCUS } from "@/lib/focus";
 import {
+  BookOpenIcon,
   GlobeIcon,
   NavigationIcon,
   MessageCircleIcon,
@@ -7,18 +9,18 @@ import {
 } from "lucide-react";
 import { Fragment } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { textLinkVariants } from "@/components/ui/text-link";
 import { SITE } from "@/data/site";
 import { formatMiles } from "@/lib/distance";
-import { directionsUrl, masjidUrl, reportUrl } from "@/lib/links";
+import { directionsUrl, masjidPath, masjidUrl, reportUrl } from "@/lib/links";
 import type { Masjid } from "@/lib/masjid-schema";
-import type { Schedule } from "@/lib/schedule";
-import { shownFor, type View } from "@/lib/shown";
+import { jumuahLead, type Schedule } from "@/lib/schedule";
+import type { Shown, Venue, View } from "@/lib/shown";
 import { formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { JUMUAH_ONLY } from "@/lib/wording";
 import { ShareButton } from "./ShareButton";
 import { Check, DailyGrid, JumuahTimes } from "./Times";
-
-const KIND = { khutbah: "khutbah", start: "starts", iqama: "iqama" };
 
 /** A card's square action: the icon shows, the label stays for screen readers. */
 const ICON_ONLY = "size-11 px-0";
@@ -26,21 +28,15 @@ const ICON_ONLY = "size-11 px-0";
 /** Goes where the shown times are prayed: the Jumu‘ah venue when its times are the ones shown. */
 export function Directions({
   masjid,
-  schedule,
-  view,
+  venue,
   prominent = false,
   iconOnly = false,
 }: {
   masjid: Masjid;
-  schedule: Schedule;
-  view: View;
+  venue?: Venue;
   prominent?: boolean;
   iconOnly?: boolean;
 }) {
-  const venue =
-    shownFor(masjid, schedule, view).times === "jumuah"
-      ? schedule.jumuah?.venue
-      : undefined;
   return (
     <a
       className={cn(
@@ -49,7 +45,7 @@ export function Directions({
           size: "touch",
         }),
         iconOnly
-          ? [ICON_ONLY, !prominent && "text-primary"]
+          ? [ICON_ONLY, !prominent && "text-muted-foreground"]
           : [
               "w-fit rounded-full",
               !prominent && "font-normal text-muted-foreground",
@@ -75,14 +71,14 @@ export function Directions({
  */
 export function PlaceLine({
   masjid,
-  schedule,
+  shown,
   miles,
   view,
   className,
   areaClassName,
 }: {
   masjid: Masjid;
-  schedule: Schedule;
+  shown: Shown;
   miles?: number;
   view: View;
   className?: string;
@@ -90,7 +86,7 @@ export function PlaceLine({
 }) {
   if (!masjid.area && miles === undefined) return null;
   // Distance is to the masjid's map point, which is not where an off-site Jumu‘ah meets.
-  const to = view === "jumuah" && schedule.jumuah?.venue ? " to masjid" : "";
+  const to = view === "jumuah" && shown.venue ? " to masjid" : "";
   return (
     <span
       className={cn(
@@ -113,9 +109,16 @@ export function PlaceLine({
 
 export function ArabicName({ masjid }: { masjid: Masjid }) {
   return masjid.arabicName ? (
-    <span lang="ar" dir="rtl" className="text-base text-primary">
+    <span lang="ar" dir="rtl" className="text-base">
       {masjid.arabicName}
     </span>
+  ) : null;
+}
+
+/** The masjid's short fact, in plain text; it wraps rather than truncates. */
+export function MasjidNote({ masjid }: { masjid: Masjid }) {
+  return masjid.note ? (
+    <span className="block text-sm font-normal">{masjid.note}</span>
   ) : null;
 }
 
@@ -132,8 +135,8 @@ export function JumuahLine({
   return (
     <p className="text-sm">
       {masjid.jumuahOnly
-        ? "Jumu‘ah only · "
-        : `Jumu‘ah ${timeIs ? `${KIND[timeIs]} ` : ""}`}
+        ? JUMUAH_ONLY
+        : `Jumu‘ah ${timeIs ? `${jumuahLead(timeIs)} ` : ""}`}
       {schedule.jumuah ? (
         <JumuahTimes
           {...schedule.jumuah}
@@ -168,7 +171,7 @@ export function OtherSchedule({
 }
 
 /** Where the shown times came from, when they were checked, and how to dispute them. */
-function TimesFootnote({
+export function TimesFootnote({
   masjid,
   schedule,
 }: {
@@ -191,7 +194,7 @@ function TimesFootnote({
   // Inline padding widens the tap area without breaking the line apart.
   const link = (url: string, children: React.ReactNode) => (
     <a
-      className="py-1.5 font-semibold text-primary underline"
+      className={textLinkVariants({ className: "py-1.5" })}
       href={url}
       target="_blank"
       rel="noopener"
@@ -225,7 +228,7 @@ function TimesFootnote({
             ))}
       </p>
       <a
-        className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline"
+        className={textLinkVariants({ size: "touch", className: "text-sm" })}
         href={reportUrl(masjid)}
       >
         Report a wrong time
@@ -241,7 +244,7 @@ export function PinButton({
   onPin,
   compact = false,
   iconOnly = false,
-  focusKey = `pin-${masjid.id}`,
+  focusKey = FOCUS.pin(masjid.id),
 }: {
   masjid: Masjid;
   pinned: boolean;
@@ -259,7 +262,7 @@ export function PinButton({
       size="touch"
       className={cn(
         iconOnly
-          ? [ICON_ONLY, "text-primary"]
+          ? [ICON_ONLY, "text-muted-foreground"]
           : "rounded-full font-normal text-muted-foreground",
         compact && "px-0",
       )}
@@ -301,6 +304,18 @@ function ExternalLinks({ masjid }: { masjid: Masjid }) {
           </span>
         </a>
       ))}
+      <a
+        className={cn(
+          buttonVariants({ variant: "outline", size: "touch" }),
+          "font-semibold",
+        )}
+        href={masjidPath(masjid)}
+      >
+        <BookOpenIcon aria-hidden="true" />
+        <span>
+          Full page<span className="sr-only"> for {masjid.name}</span>
+        </span>
+      </a>
       <ShareButton
         shared={{
           title: `${masjid.name} · ${SITE.name}`,

@@ -1,0 +1,45 @@
+---
+import MasjidPage from "@/components/sections/MasjidPage.astro";
+import { SITE } from "@/data/site";
+import { getMasjids } from "@/lib/masjids";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+export async function getStaticPaths() {
+  const masjids = await getMasjids();
+  return masjids.map((masjid) => ({
+    params: { id: masjid.id },
+    props: { masjid },
+  }));
+}
+
+const { masjid } = Astro.props;
+// A name that already says Jumu‘ah (e.g. "USF Jumu‘ah") would repeat it.
+const timesName = masjid.jumuahOnly
+  ? /jumu/i.test(masjid.name)
+    ? "times"
+    : "Jumu‘ah times"
+  : "iqama and Jumu‘ah times";
+const title = `${masjid.name} ${timesName} · ${SITE.name}`;
+const description = `${masjid.name}, ${masjid.address}. Confirmed prayer times and directions on ${SITE.name}.`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+// Escaping "<" keeps a name or URL from closing the script tag early.
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Mosque",
+  name: masjid.name,
+  address: masjid.address,
+  ...(masjid.location && {
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: masjid.location.lat,
+      longitude: masjid.location.lng,
+    },
+  }),
+  url: canonical.href,
+  ...(masjid.website && { sameAs: masjid.website }),
+}).replace(/</g, "\\u003c");
+---
+
+<BaseLayout title={title} description={description}>
+  <MasjidPage masjid={masjid} jsonLd={jsonLd} />
+</BaseLayout>

@@ -1,0 +1,12 @@
+{
+  "order": 17,
+  "name": "Brandon Masjid",
+  "area": "Brandon",
+  "website": "https://www.brandonmasjid.org/",
+  "address": "1006 Victoria St, Brandon, FL 33510",
+  "location": {
+    "address": "1006 Victoria St, Brandon, FL 33510",
+    "lng": -82.298059,
+    "lat": 27.945184
+  }
+}

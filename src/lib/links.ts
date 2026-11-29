@@ -12,6 +12,9 @@ export function directionsUrl({
   return mapsPlaceId ? `${url}&destination_place_id=${mapsPlaceId}` : url;
 }
 
+/** The masjid's own page: its name, address, and today's times. */
+export const masjidPath = ({ id }: Pick<Masjid, "id">) => `/masjids/${id}/`;
+
 /** Opens the directory at one masjid. */
 export const masjidUrl = ({ id }: Pick<Masjid, "id">) => `${SITE.url}/#${id}`;
 

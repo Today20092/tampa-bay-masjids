@@ -1,5 +1,5 @@
 import { LocateFixedIcon, SearchIcon, XIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription } from "@/components/ui/empty";
 import {
@@ -11,9 +11,9 @@ import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { Masjid } from "@/lib/masjid-schema";
 import { byDistance } from "@/lib/distance";
+import { FOCUS } from "@/lib/focus";
 import { readPins, writePins } from "@/lib/pins";
 import { scheduleFor } from "@/lib/schedule";
-import { nowInTampa, type Now } from "@/lib/time";
 import {
   closeSearch,
   FIRST_VISIT,
@@ -34,46 +34,16 @@ import { PinnedCard } from "./PinnedCard";
 import { ShareButton } from "./ShareButton";
 import { checkedRange, shownFor, type View } from "@/lib/shown";
 import { useNearest } from "./useNearest";
-
-/** Current Tampa time, updated while the page stays open; null during the static render. */
-function useNow() {
-  const [now, setNow] = useState<Now | null>(null);
-  useEffect(() => {
-    const tick = () => {
-      const next = nowInTampa();
-      setNow((last) =>
-        last?.date === next.date && last.minutes === next.minutes ? last : next,
-      );
-    };
-    tick();
-    const timer = setInterval(tick, 5_000);
-    // A phone waking from sleep should not wait for the next interval.
-    document.addEventListener("visibilitychange", tick);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", tick);
-    };
-  }, []);
-  return now;
-}
-
-/** The list and the table both render a row; only one of them is on screen. */
-function visibleTarget(key: string) {
-  const targets = document.querySelectorAll<HTMLElement>(`[data-key="${key}"]`);
-  return Array.from(targets).find((target) => target.getClientRects().length);
-}
+import { useNow } from "./useNow";
+import { useFocusStatus } from "./useFocusStatus";
 
 export default function Directory({ masjids }: { masjids: Masjid[] }) {
   const now = useNow();
   const [visit, setVisit] = useState<Visit>(FIRST_VISIT);
   const { query, searchOpen, openId, pins } = visit;
   const [chosenView, setChosenView] = useState<View | null>(null);
-  const [status, setStatus] = useState("");
-  const [linked, setLinked] = useState<string | null>(null);
   const nearest = useNearest();
-  const searchRef = useRef<HTMLInputElement>(null);
-  const focusKey = useRef<string | null>(null);
-  const announceTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const feedback = useFocusStatus(now !== null);
 
   useEffect(() => {
     const ids = masjids.map((m) => m.id);
@@ -82,28 +52,12 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
       const id = linkedId(window.location.hash, ids);
       if (!id) return;
       setVisit((v) => openLinked(v, id));
-      setLinked(id);
+      feedback.arriveAt(id);
     };
     arrive();
     window.addEventListener("hashchange", arrive);
     return () => window.removeEventListener("hashchange", arrive);
   }, [masjids]);
-
-  // A linked masjid is scrolled to once the pins and the time have placed it.
-  useEffect(() => {
-    if (!linked || !now) return;
-    const target = visibleTarget(`row-${linked}`);
-    target?.focus({ preventScroll: true });
-    target?.closest("li, tr, section")?.scrollIntoView();
-    setLinked(null);
-  }, [linked, now]);
-
-  // Pinning moves a masjid between the cards and the table; focus follows it.
-  useEffect(() => {
-    if (!focusKey.current) return;
-    visibleTarget(focusKey.current)?.focus();
-    focusKey.current = null;
-  });
 
   const view: View = chosenView ?? (now?.friday ? "jumuah" : "daily");
   // Pinned cards keep their pin order; everything else follows this one.
@@ -118,18 +72,9 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
     ),
   );
 
-  function announce(value: string) {
-    clearTimeout(announceTimer.current);
-    // Wait for a pause in typing before speaking the result count.
-    announceTimer.current = setTimeout(
-      () => setStatus(searchStatus(masjids, value)),
-      500,
-    );
-  }
-
   function search(value: string) {
     setVisit(searchVisit(visit, value));
-    announce(value);
+    feedback.sayLater(searchStatus(masjids, value));
   }
 
   function pin(id: string, fromMap = false) {
@@ -138,9 +83,9 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
     const next = pinVisit(visit, masjid, fromMap);
     setVisit(next.visit);
     writePins(next.visit.pins);
-    clearTimeout(announceTimer.current);
-    setStatus(next.status);
-    if (next.focus) focusKey.current = next.focus;
+    feedback.say(next.status);
+    // Pinning moves a masjid between the cards and the table; focus follows it.
+    feedback.focusNext(next.focus);
   }
 
   return (
@@ -151,6 +96,7 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
         // Pressing the active choice again must not leave neither selected.
         onValueChange={([value]) => value && setChosenView(value as View)}
         size="touch"
+        variant="underline"
         className="w-full gap-4 rounded-none! border-b sm:w-fit"
       >
         {(
@@ -159,11 +105,7 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
             ["jumuah", "Jumu‘ah"],
           ] as const
         ).map(([value, label]) => (
-          <ToggleGroupItem
-            key={value}
-            value={value}
-            className={`flex-1 rounded-none! border-0 border-b-2 border-transparent px-3 font-semibold text-muted-foreground hover:bg-transparent data-pressed:bg-transparent forced-colors:border-b-0 forced-colors:data-pressed:border-b-4 ${value === "daily" ? "data-pressed:border-primary data-pressed:text-primary" : "data-pressed:border-friday data-pressed:text-friday"}`}
-          >
+          <ToggleGroupItem key={value} value={value} className="flex-1">
             {label}
           </ToggleGroupItem>
         ))}
@@ -205,7 +147,7 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
           className="min-w-0 flex-1 basis-48"
         >
           <div className="flex flex-wrap gap-2">
-            <InputGroup className="min-h-13 flex-1 basis-40 bg-card text-base **:[input]:h-12.5 **:[input]:leading-normal sm:text-base dark:bg-card">
+            <InputGroup size="lg" className="flex-1 basis-40">
               <InputGroupAddon>
                 <SearchIcon
                   aria-hidden="true"
@@ -213,8 +155,7 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
                 />
               </InputGroupAddon>
               <InputGroupInput
-                ref={searchRef}
-                data-key="directory-search-input"
+                data-key={FOCUS.searchInput}
                 type="search"
                 value={query}
                 onChange={(event) => search(event.target.value)}
@@ -233,8 +174,8 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
                 onClick={() => {
                   const next = closeSearch(visit);
                   setVisit(next.visit);
-                  focusKey.current = next.focus;
-                  announce("");
+                  feedback.focusNext(next.focus);
+                  feedback.sayLater("");
                 }}
               >
                 <XIcon aria-hidden="true" />
@@ -248,12 +189,12 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
             size="touch"
             aria-expanded={false}
             aria-controls="directory-search"
-            data-key="open-search"
+            data-key={FOCUS.openSearch}
             className="min-w-0 flex-1"
             onClick={() => {
               const next = openSearch(visit);
               setVisit(next.visit);
-              focusKey.current = next.focus;
+              feedback.focusNext(next.focus);
             }}
           >
             <SearchIcon aria-hidden="true" />
@@ -262,7 +203,7 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
         )}
       </AreaMap>
       <p role="status" className="sr-only">
-        {status}
+        {feedback.status}
       </p>
 
       {rows.length === 0 && !searching ? (
@@ -275,11 +216,11 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
                 {view === "daily" ? "Daily iqama times" : "Jumu‘ah times"}
               </h2>
               <Button
-                variant="outline"
+                variant="toggle"
                 size="touch"
-                data-key="nearest"
+                data-key={FOCUS.nearest}
                 aria-pressed={nearest.on}
-                className="font-semibold aria-pressed:border-primary aria-pressed:bg-muted aria-pressed:text-primary aria-pressed:shadow-pressed forced-colors:aria-pressed:border-4"
+                className="font-semibold"
                 onClick={nearest.toggle}
               >
                 {nearest.finding ? (
@@ -312,7 +253,7 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
                   className="text-xs sm:text-xs"
                   onClick={() => {
                     // This button goes away, so focus moves to Nearest.
-                    focusKey.current = "nearest";
+                    feedback.focusNext(FOCUS.nearest);
                     nearest.locate();
                   }}
                 >
@@ -343,7 +284,7 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
                   className="w-full font-semibold"
                   onClick={() => {
                     search("");
-                    searchRef.current?.focus();
+                    feedback.focusNow(FOCUS.searchInput);
                   }}
                 >
                   Clear search

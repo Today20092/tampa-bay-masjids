@@ -4,12 +4,13 @@ A page picks a layout and lists sections; sections are built from components.
 
 | Folder                    | Holds                                                        |
 | ------------------------- | ------------------------------------------------------------ |
-| `src/pages/`              | Routes only, including `masjids.json` and `llms.txt`         |
+| `src/pages/`              | Routes only: the directory, `masjids/[id]` pages (metadata plus one section), `style-guide`, `whats-new`, `masjids.json`, `llms.txt` and `sitemap.xml` |
 | `src/layouts/`            | `BaseLayout.astro`, the one owner of `<html>` and global CSS |
 | `src/components/layout/`  | Page frame: header, footer, head, Facebook link              |
-| `src/components/sections/`| One page band each                                           |
+| `src/components/sections/`| One page band each; `MasjidPage.astro` is a masjid's page body |
 | `src/components/ui/`      | shadcn components                                            |
-| `src/features/directory/` | The interactive masjid list             |
+| `src/features/directory/` | The interactive masjid list, its narrow header and what each view shows |
+| `src/features/style-guide/` | The style guide's interactive controls                     |
 | `src/data/`               | `site.ts` and one JSON file per masjid                       |
 | `src/lib/`                | Plain TypeScript with its tests                              |
 
@@ -29,4 +30,5 @@ Extract a section for a band you would move as one unit; share a component on it
 sooner when behaviour or accessibility must stay identical.
 
 Deviations: `src/content.config.ts` loads the JSON files from `src/data/masjids/` instead of
-`src/content/`, as the spec asks. No sitemap integration for a two-page site.
+`src/content/`, as the spec asks. The sitemap is the route `src/pages/sitemap.xml.ts`, not an
+Astro integration.

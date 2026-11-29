@@ -1,0 +1,21 @@
+{
+  "order": 13,
+  "name": "Gunn Highway",
+  "aliases": ["Islamic Center of Gunn Highway"],
+  "area": "Tampa",
+  "website": "https://www.tampamasjid.org/",
+  "jumuah": {
+    "times": ["13:45"],
+    "source": {
+      "label": "Islamic Center of Gunn Highway website",
+      "url": "https://www.tampamasjid.org/"
+    },
+    "checked": "2026-11-29"
+  },
+  "address": "4119 Gunn Hwy, Suite 27, Tampa, FL 33618",
+  "location": {
+    "address": "4119 Gunn Hwy, Suite 27, Tampa, FL 33618",
+    "lng": -82.509087,
+    "lat": 28.040561
+  }
+}

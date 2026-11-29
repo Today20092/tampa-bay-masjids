@@ -1,0 +1,499 @@
+---
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Empty, EmptyContent, EmptyDescription } from "@/components/ui/empty";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { textLinkVariants } from "@/components/ui/text-link";
+import { Directions, PinButton } from "@/features/directory/MasjidDetail";
+import { MasjidMark } from "@/features/directory/MasjidMark";
+import { ShareButton } from "@/features/directory/ShareButton";
+import { SpecialTimes } from "@/features/directory/SpecialTimes";
+import { Check, DailyGrid, JumuahTimes } from "@/features/directory/Times";
+import Controls from "@/features/style-guide/Controls";
+import { getMasjids } from "@/lib/masjids";
+import css from "@/styles/global.css?raw";
+
+// Read from the token file at build time, so this page cannot drift from it.
+const block = (pattern: RegExp) =>
+  Object.fromEntries(
+    [...(pattern.exec(css)?.[1] ?? "").matchAll(/--([\w-]+):\s*([^;]+);/g)].map(
+      (m) => [m[1], m[2].trim()],
+    ),
+  );
+const light = block(/^:root \{([^}]*)\}/m);
+const dark = { ...light, ...block(/@variant dark \{([^}]*)\}/) };
+
+const isRaw = (name: string) => /^(white|black)$|-\d+$/.test(name);
+const raw = Object.keys(light).filter(isRaw);
+const tokens = Object.keys(light).filter(
+  (name) =>
+    !isRaw(name) &&
+    !name.startsWith("elevation-") &&
+    /^(var\(|#|transparent)/.test(light[name]),
+);
+
+function value(theme: Record<string, string>, name: string) {
+  const from = /^var\(--([\w-]+)\)$/.exec(theme[name])?.[1];
+  return from ? `${from} ${theme[from]}` : theme[name];
+}
+
+const GROUPS: [string, string, string[]][] = [
+  [
+    "Neutrals",
+    "Surfaces (page, card, inset) and lines. Most of every screen.",
+    ["background", "card", "popover", "muted", "secondary", "border", "input"],
+  ],
+  [
+    "Text",
+    "Three strengths: main, secondary and faded.",
+    ["foreground", "muted-foreground", "subtle-foreground"],
+  ],
+  [
+    "Accent",
+    "The next prayer, the selected item, links, the main action and focus.",
+    ["primary", "accent", "ring"],
+  ],
+  [
+    "Status",
+    "Success, information, warning or error only.",
+    ["success", "info", "warning", "destructive"],
+  ],
+  [
+    "Brand",
+    "The green community band and outside logos.",
+    ["brand", "brand-action", "facebook", "logo-tile"],
+  ],
+];
+const RULES = [
+  ["Neutrals", "bg-muted", "Page, cards, text and lines"],
+  ["One accent", "bg-primary", "Next prayer, selected, links, main action"],
+  ["Status", "bg-warning", "Success, information, warning or error"],
+  ["Sun", "bg-sky", "The sun chart only"],
+];
+
+/** The token drawn on a pair's background; `background` pairs with `foreground`. */
+const textOn = (name: string) =>
+  name === "background" ? "foreground" : `${name}-foreground`;
+const paired = new Set(
+  tokens.map(textOn).filter((name) => tokens.includes(name)),
+);
+const grouped = new Set(GROUPS.flatMap(([, , names]) => names));
+const rest = tokens.filter((name) => !grouped.has(name) && !paired.has(name));
+const groups = [
+  ...GROUPS,
+  [
+    "Sun chart",
+    "The sun panel by day and night. Nothing else uses these.",
+    rest,
+  ] as [string, string, string[]],
+];
+const TEXT_TOKENS = ["foreground", "muted-foreground", "subtle-foreground"];
+// Each has a foreground token; its swatch shows the fill and its text on the 8% tint.
+const STATUS = ["success", "info", "warning", "destructive"];
+
+const masjids = await getMasjids();
+const sample = masjids[0];
+
+// Invented values, shown only to draw the components.
+const daily = [
+  { time: "06:10", state: "past" },
+  { time: "13:00", state: "next" },
+  { time: "16:00", state: "" },
+  { time: "sunset+10", state: "" },
+  { time: "19:30", state: "" },
+] as const;
+const special = {
+  eid: [
+    {
+      eid: "fitr" as const,
+      date: "2027-03-10",
+      times: ["07:30", "09:00"],
+      venue: { name: "Sample Hall", address: "Sample address, Tampa, FL" },
+      source: { label: "Sample source" },
+      checked: "2027-03-01",
+    },
+  ],
+  ramadan: [],
+};
+
+const SECTIONS = [
+  ["colors", "Colours"],
+  ["type", "Type"],
+  ["buttons", "Buttons"],
+  ["badges", "Badges"],
+  ["alerts", "Alerts"],
+  ["forms", "Controls"],
+  ["times", "Prayer times"],
+  ["surfaces", "Surfaces"],
+];
+
+const h2 = "mt-12 scroll-mt-4 border-t pt-8 text-2xl font-semibold";
+const lede = "mt-1 text-base text-muted-foreground";
+const label =
+  "mt-6 mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase";
+const row = "flex flex-wrap items-center gap-3";
+---
+
+<h1 class="text-3xl font-semibold sm:text-4xl">Style guide</h1>
+<p class="mt-2 max-w-prose text-base">
+  The colours and parts the site is built from. Switch the theme to see both
+  sets. Times on this page are samples, not real schedules.
+</p>
+<slot name="theme" />
+<nav aria-label="Style guide sections" class="mt-4 flex flex-wrap gap-x-4">
+  {SECTIONS.map(([id, name]) => (
+    <a class={textLinkVariants({ size: "touch" })} href={`#${id}`}>
+      {name}
+    </a>
+  ))}
+</nav>
+
+<h2 id="colors" class={h2}>
+  Colours
+</h2>
+<p class={lede}>
+  Each swatch is a token in <code>src/styles/global.css</code>, with its light
+  and dark value.
+</p>
+<ul class="mt-4 grid max-w-xl gap-2">
+  {RULES.map(([name, swatch, meaning]) => (
+    <li class="flex items-center gap-3 rounded-lg border bg-card p-3">
+      <span class={`size-8 shrink-0 rounded-md border ${swatch}`} />
+      <span>
+        <span class="block font-semibold">{name}</span>
+        <span class="text-muted-foreground">{meaning}</span>
+      </span>
+    </li>
+  ))}
+</ul>
+{groups.map(([title, note, names]) => (
+  <>
+    <h3 class="mt-6 text-lg font-semibold">{title}</h3>
+    <p class="text-muted-foreground">{note}</p>
+    <ul class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3">
+      {names.map((name) => {
+        const on = tokens.includes(textOn(name)) ? textOn(name) : null;
+        const asText = TEXT_TOKENS.includes(name);
+        // A status colour is a solid fill and its text is drawn on the 8% tint: show both roles.
+        const status = STATUS.includes(name);
+        return (
+          <li class="overflow-hidden rounded-lg border bg-card">
+            {status ? (
+              <div class="border-b">
+                <div
+                  class="h-6"
+                  style={`background:var(--${name})`}
+                  aria-hidden="true"
+                />
+                <div
+                  class="flex h-14 items-end p-3 text-base font-semibold"
+                  style={`background:color-mix(in srgb, var(--${name}) 8%, transparent);color:var(--${on})`}
+                >
+                  Sample text
+                </div>
+              </div>
+            ) : (
+              <div
+                class="flex h-20 items-end border-b p-3 text-base font-semibold"
+                style={
+                  asText
+                    ? `color:var(--${name})`
+                    : `background:var(--${name});${on ? `color:var(--${on})` : ""}`
+                }
+              >
+                {asText ? "Sample text" : on ? "Aa text" : ""}
+              </div>
+            )}
+            <dl class="p-3 text-xs">
+              {[name, ...(on ? [on] : [])].map((token) => (
+                <div class="mb-1">
+                  <dt class="text-sm font-bold">{token}</dt>
+                  <dd>Light: {value(light, token)}</dd>
+                  <dd>Dark: {value(dark, token)}</dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        );
+      })}
+    </ul>
+  </>
+))}
+<h3 class="mt-6 text-lg font-semibold">Raw palette</h3>
+<p class="text-muted-foreground">
+  Tokens point at these. Components never use them directly.
+</p>
+<ul class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2">
+  {raw.map((name) => (
+    <li class="overflow-hidden rounded-md border bg-card text-xs">
+      <div class="h-10 border-b" style={`background:var(--${name})`} />
+      <p class="p-2">
+        <span class="block font-semibold">{name}</span>
+        {light[name]}
+      </p>
+    </li>
+  ))}
+</ul>
+
+<h2 id="type" class={h2}>
+  Type
+</h2>
+<p class={lede}>
+  Source Serif 4 for headings, Source Sans 3 for everything else, Noto Naskh
+  Arabic for Arabic.
+</p>
+<div class="mt-4 grid gap-4">
+  <p class="font-heading text-4xl font-semibold">Heading, extra large</p>
+  <p class="font-heading text-2xl font-semibold">Heading, section</p>
+  <p class="font-heading text-lg font-semibold">Heading, small</p>
+  <p class="text-base">Body, base. Confirmed prayer times and directions.</p>
+  <p class="text-sm">Body, small. The size most of the site uses.</p>
+  <p class="text-xs text-muted-foreground">Caption. Checked Nov 29 · Source.</p>
+  <p class="text-lg font-bold tabular-nums">6:10 · 1:00 · 4:00 · 7:30</p>
+  <p lang="ar" dir="rtl" class="text-left text-lg">
+    مسجد القسام
+  </p>
+</div>
+
+<h2 id="buttons" class={h2}>
+  Buttons
+</h2>
+<p class={lede}>Tab through them to see the focus ring.</p>
+<p class={label}>Styles</p>
+<div class={row}>
+  <Button size="touch">Primary</Button>
+  <Button size="touch" variant="secondary">
+    Secondary
+  </Button>
+  <Button size="touch" variant="outline">
+    Outline
+  </Button>
+  <Button size="touch" variant="ghost">
+    Ghost
+  </Button>
+  <Button size="touch" variant="link">
+    Link
+  </Button>
+  <Button size="touch" variant="destructive">
+    Destructive
+  </Button>
+</div>
+<p class={label}>States</p>
+<div class={row}>
+  <Button size="touch" disabled>
+    Disabled
+  </Button>
+  <Button size="touch" loading>
+    Loading
+  </Button>
+  <Button size="touch" variant="toggle" aria-pressed="true">
+    Pressed
+  </Button>
+</div>
+<p class={label}>Sizes</p>
+<div class={row}>
+  <Button size="xs">Extra small</Button>
+  <Button size="sm">Small</Button>
+  <Button>Default</Button>
+  <Button size="lg">Large</Button>
+  <Button size="xl">Extra large</Button>
+  <Button size="touch">Touch</Button>
+</div>
+<p class={label}>Masjid actions</p>
+<div class={row}>
+  <Directions masjid={sample} prominent />
+  <Directions masjid={sample} />
+  <Directions masjid={sample} iconOnly />
+  <PinButton
+    masjid={sample}
+    pinned={false}
+    onPin={() => {}}
+    focusKey="guide-pin"
+  />
+  <PinButton
+    masjid={sample}
+    pinned
+    onPin={() => {}}
+    iconOnly
+    focusKey="guide-unpin"
+  />
+  <ShareButton client:load />
+</div>
+
+<h2 id="badges" class={h2}>
+  Badges
+</h2>
+<p class={lede}>The words carry the meaning; colour only helps scanning.</p>
+<p class={label}>Styles</p>
+<div class={row}>
+  <Badge size="lg">Default</Badge>
+  <Badge size="lg" variant="secondary">
+    Secondary
+  </Badge>
+  <Badge size="lg" variant="outline">
+    Outline
+  </Badge>
+  <Badge size="lg" variant="muted">
+    Muted
+  </Badge>
+  <Badge size="lg" variant="plain">
+    Plain
+  </Badge>
+</div>
+<p class={label}>What’s new labels</p>
+<div class={row}>
+  <Badge size="pill" variant="success" className="w-22 font-semibold">
+    New
+  </Badge>
+  <Badge size="pill" variant="info" className="w-22 font-semibold">
+    Improved
+  </Badge>
+  <Badge size="pill" variant="warning" className="w-22 font-semibold">
+    Fixed
+  </Badge>
+  <Badge size="pill" variant="secondary" className="w-22 font-semibold">
+    Masjid
+  </Badge>
+</div>
+
+<h2 id="alerts" class={h2}>
+  Alerts and messages
+</h2>
+<p class={lede}>
+  The messages the site shows today, then the alert variants used for status.
+</p>
+<div class="mt-4 grid max-w-xl gap-3">
+  <p>
+    <Check />
+  </p>
+  <p>
+    <Check masjid={{ comingSoon: true }} />
+  </p>
+  <p class="text-xs text-warning-foreground">Checked Nov 12</p>
+  <p class="text-sm font-semibold">From Mon, Dec 7: Asr 3:45 PM</p>
+  <Empty className="gap-4 rounded-lg border p-4 md:py-4">
+    <EmptyDescription className="text-foreground">
+      No masjid matches your search.
+    </EmptyDescription>
+    <EmptyContent>
+      <Button variant="outline" size="touch">
+        Clear search
+      </Button>
+    </EmptyContent>
+  </Empty>
+  <Alert variant="success">Success: link copied.</Alert>
+  <Alert variant="info">Info: times change on Monday.</Alert>
+  <Alert variant="warning">Warning: check with the masjid.</Alert>
+  <Alert variant="error">Error: location could not be found.</Alert>
+</div>
+
+<h2 id="forms" class={h2}>
+  Controls and fields
+</h2>
+<p class={lede}>Tabs, search, fields, a picker and a disclosure.</p>
+<div class="mt-4">
+  <Controls client:load />
+</div>
+
+<h2 id="times" class={h2}>
+  Prayer times
+</h2>
+<p class={lede}>The next prayer is filled; past ones fade.</p>
+<div class="mt-4 grid max-w-xl gap-4">
+  <div class="flex items-center gap-2 font-semibold">
+    <MasjidMark masjid={sample} />
+    {sample.name}
+  </div>
+  <DailyGrid daily={[...daily]} />
+  <p>
+    <JumuahTimes
+      times={["13:15", "14:30"]}
+      states={["next", ""]}
+      timeIs="khutbah"
+      source={{ label: "Sample" }}
+      checked="2026-11-29"
+    />
+  </p>
+  <SpecialTimes special={special} />
+</div>
+
+<h2 id="surfaces" class={h2}>
+  Surfaces
+</h2>
+<p class={lede}>Cards, shadows, corners, tables and loading.</p>
+<p class={label}>Shadows</p>
+<div class="flex flex-wrap gap-5">
+  <div class="rounded-lg bg-card p-4 shadow-lift">Lift</div>
+  <div class="rounded-lg bg-primary p-4 text-primary-foreground shadow-button">
+    Button
+  </div>
+  <div class="rounded-lg border bg-card p-4 shadow-button-outline">
+    Outline button
+  </div>
+  <div class="rounded-lg bg-muted p-4 shadow-pressed">Pressed</div>
+</div>
+<p class={label}>Corners</p>
+<div class="flex flex-wrap gap-3">
+  <div class="rounded-sm border bg-card p-4">Small</div>
+  <div class="rounded-md border bg-card p-4">Medium</div>
+  <div class="rounded-lg border bg-card p-4">Large</div>
+  <div class="rounded-xl border bg-card p-4">Extra large</div>
+</div>
+<p class={label}>Card and brand band</p>
+<div class="grid gap-3 sm:grid-cols-2">
+  <Card className="p-4">A card holds one masjid or one list.</Card>
+  <Card className="on-brand items-start gap-3 border-0 bg-brand p-4 text-brand-foreground">
+    <span class="font-semibold">Connect with your community</span>
+    <Button
+      size="touch"
+      className="bg-brand-action text-brand-action-foreground shadow-brand-action hover:bg-brand-action"
+    >
+      Brand action
+    </Button>
+  </Card>
+</div>
+<p class={label}>Table</p>
+<Table>
+  <TableHeader>
+    <TableRow>
+      <TableHead scope="col">Masjid</TableHead>
+      <TableHead scope="col">Fajr</TableHead>
+      <TableHead scope="col">Isha</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow>
+      <TableHead scope="row">Sample Masjid</TableHead>
+      <TableCell>6:10</TableCell>
+      <TableCell>7:30</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+<p class={label}>Loading and divider</p>
+<div class="grid max-w-xl gap-3">
+  <Skeleton className="h-10 w-full motion-reduce:animate-none" />
+  <Separator />
+  <Spinner className="motion-reduce:animate-none" />
+</div>
+<p class={label}>Logo</p>
+<div class={row}>
+  <img
+    src="/logo-mark.svg"
+    alt="Tampa Bay Masjids mark"
+    width="64"
+    height="64"
+  />
+  <img src="/favicon.svg" alt="Tampa Bay Masjids icon" width="64" height="64" />
+</div>

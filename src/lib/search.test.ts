@@ -40,6 +40,6 @@ describe("search over the real masjid files", () => {
   });
 
   it("matches everything for an empty or punctuation-only query", () => {
-    expect(find("  - ")).toHaveLength(9);
+    expect(find("  - ")).toHaveLength(masjids.length);
   });
 });

@@ -1,0 +1,15 @@
+{
+  "order": 16,
+  "name": "Al-Sunnah",
+  "arabicName": "مسجد السنّة",
+  "aliases": ["Masjid Al Sunnah", "Islamic Society of St. Petersburg", "ISSP"],
+  "area": "St. Petersburg",
+  "nameSource": "https://isspmosque.com/",
+  "website": "https://isspmosque.com/",
+  "address": "2401 5th St S, St. Petersburg, FL 33705",
+  "location": {
+    "address": "2401 5th St S, St. Petersburg, FL 33705",
+    "lng": -82.639609,
+    "lat": 27.746612
+  }
+}

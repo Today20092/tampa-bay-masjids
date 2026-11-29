@@ -22,6 +22,9 @@ export const toggleVariants = cva(
       variant: {
         default: "border-transparent",
         outline: "border-input bg-card",
+        // Tabs: a line under the chosen one, in the primary colour (Jumu‘ah overrides it).
+        underline:
+          "rounded-none! border-0 border-b-2 border-transparent px-3 font-semibold text-muted-foreground hover:bg-transparent data-pressed:border-primary data-pressed:bg-transparent data-pressed:text-primary forced-colors:border-b-0 forced-colors:data-pressed:border-b-4",
       },
     },
   },

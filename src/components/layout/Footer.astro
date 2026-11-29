@@ -3,6 +3,7 @@ import FacebookLink from "./FacebookLink.astro";
 import ThemeSwitch from "./ThemeSwitch";
 import { Card } from "@/components/ui/card";
 import { SITE } from "@/data/site";
+import { textLinkVariants } from "@/components/ui/text-link";
 import { addMasjidUrl, feedbackUrl } from "@/lib/links";
 
 const columns = [
@@ -45,7 +46,7 @@ const columns = [
   <div class="border-t bg-card pt-8 pb-6">
     <div class="site-shell grid gap-6 sm:grid-cols-[2fr_1fr_1fr]">
       <div>
-        <p class="flex items-center gap-2 font-heading text-lg font-semibold text-primary">
+        <p class="flex items-center gap-2 font-heading text-lg font-semibold text-foreground">
           <img src="/logo-mark.svg" alt="" width="32" height="32" />
           {SITE.name}
         </p>
@@ -81,7 +82,7 @@ const columns = [
       <p class="mt-2 text-sm">
         AI assistants can read the prayer times at{" "}
         <a
-          class="font-semibold wrap-break-word text-primary underline"
+          class={textLinkVariants({ className: "wrap-break-word" })}
           href="/llms.txt"
         >
           {SITE.url}/llms.txt

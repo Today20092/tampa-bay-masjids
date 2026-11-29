@@ -1,9 +1,17 @@
 import { needsDateMarker } from "./freshness";
 import type { Masjid } from "./masjid-schema";
 import type { Schedule } from "./schedule";
-import { formatDate, formatTime } from "./time";
+import { formatDate, formatTime, type Now } from "./time";
 
 export type View = "daily" | "jumuah";
+
+export type Venue = NonNullable<NonNullable<Masjid["jumuah"]>["venue"]>;
+
+/**
+ * Which dates a surface's stale marker reads: the times it lists, those plus its
+ * next line, or its next line first (the map shows only that line).
+ */
+export type MarkScope = "times" | "both" | "next";
 
 export interface Shown {
   /** Which confirmed set is shown: daily iqama, Jumu‘ah, or neither (then "Check with the masjid"). */
@@ -12,6 +20,48 @@ export interface Shown {
   /** "Dec 7–13 schedule" when the shown times come from a dated period. */
   period?: string;
   next: { line: string; checked?: string } | null;
+  /** "From Mon, Dec 7: Asr 3:45 PM" when a dated change is coming in the view. */
+  change?: string;
+  /** Every upcoming change line, daily first; a card or the masjid page lists them all. */
+  changes: string[];
+  /** Where Directions goes: the Jumu‘ah venue when Jumu‘ah times are shown. */
+  venue?: Venue;
+}
+
+const weekdayDate = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+});
+
+/** "From Mon, Dec 7: Asr 3:45 PM, Isha 7:30 PM", for the times that change. */
+function changeLine(schedule: Schedule, kind: "daily" | "jumuah") {
+  const { daily, jumuah } = schedule.changes;
+  if (kind === "daily" && daily) {
+    const day = weekdayDate.format(new Date(`${daily.from}T00:00:00Z`));
+    const list = daily.changes.map((c) => `${c.prayer} ${formatTime(c.time)}`);
+    return `From ${day}: ${list.join(", ")}`;
+  }
+  if (kind === "jumuah" && jumuah) {
+    const day = weekdayDate.format(new Date(`${jumuah.from}T00:00:00Z`));
+    const { venue } = jumuah;
+    const at =
+      venue === undefined
+        ? ""
+        : venue === null
+          ? " at the masjid"
+          : ` at ${venue}`;
+    return `From ${day}: Jumu‘ah ${jumuah.times.map(formatTime).join(", ")}${at}`;
+  }
+  return undefined;
+}
+
+/** Every change line a masjid has, daily first. */
+function allChanges(schedule: Schedule): string[] {
+  return (["daily", "jumuah"] as const).flatMap(
+    (kind) => changeLine(schedule, kind) ?? [],
+  );
 }
 
 /** "Dec 7–13 schedule", or "Nov 30–Dec 6 schedule" across months. */
@@ -72,6 +122,9 @@ export function shownFor(
         ? { period: periodName(schedule.jumuahSpan) }
         : {}),
       next: null,
+      change: changeLine(schedule, "jumuah"),
+      changes: allChanges(schedule),
+      venue: jumuah?.venue,
     };
   }
   const line = nextLine(schedule);
@@ -81,6 +134,8 @@ export function shownFor(
     ...(schedule.iqama && schedule.iqamaSpan
       ? { period: periodName(schedule.iqamaSpan) }
       : {}),
+    change: changeLine(schedule, "daily"),
+    changes: allChanges(schedule),
     next: line
       ? {
           line,
@@ -95,15 +150,24 @@ export function shownFor(
 
 /**
  * The attention line under a schedule. A dated period names itself
- * ("Dec 7–13 schedule") once its check is old enough to mark.
+ * ("Dec 7–13 schedule") once its check is old enough to mark. Null until the
+ * browser knows the date.
  */
-export function checkedMarker(
-  today: string,
+export function markerFor(
+  now: Now | null,
   shown: Shown,
-  ...dates: (string | undefined)[]
+  scope: MarkScope,
 ): string | null {
+  if (!now) return null;
+  const today = now.date;
   if (shown.period && shown.checked && needsDateMarker(shown.checked, today))
     return shown.period;
+  const dates =
+    scope === "times"
+      ? [shown.checked]
+      : scope === "both"
+        ? [shown.checked, shown.next?.checked]
+        : [shown.next?.checked ?? shown.checked];
   const marked = dateToMark(today, ...dates);
   return marked ? `Checked ${formatDate(marked)}` : null;
 }

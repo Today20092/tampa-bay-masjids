@@ -13,6 +13,31 @@ export interface Change {
 export const CHANGES: Change[] = [
   {
     date: "2026-11-29",
+    kind: "improved",
+    text: "Calmer colors: green marks the next prayer, your selection and links.",
+  },
+  {
+    date: "2026-11-29",
+    kind: "new",
+    text: "See a week ahead when a masjid’s dated prayer times are about to change.",
+  },
+  {
+    date: "2026-11-29",
+    kind: "new",
+    text: "Each masjid has its own page with its confirmed times, address and directions.",
+  },
+  {
+    date: "2026-11-29",
+    kind: "new",
+    text: "A masjid can show a short note, such as which prayers it holds. ISRA is the first.",
+  },
+  {
+    date: "2026-11-29",
+    kind: "masjid",
+    text: "Added eight places: ISPC in Largo, JSMC, Gunn Highway, ISRA in Gibsonton, Brandon Masjid, ISSB in Sarasota, Al-Salaam in Dunedin and Al-Sunnah in St. Petersburg.",
+  },
+  {
+    date: "2026-11-29",
     kind: "masjid",
     text: "ISTABA: Maghrib iqama is ten minutes after sunset.",
   },

@@ -1,12 +1,12 @@
 ---
 import Directory from "@/features/directory/Directory";
-import { directionsUrl, reportUrl } from "@/lib/links";
+import { directionsUrl, masjidPath, reportUrl } from "@/lib/links";
+import { textLinkVariants } from "@/components/ui/text-link";
 import { getMasjids } from "@/lib/masjids";
 import { CHECK, COMING_SOON } from "@/lib/wording";
 
 const masjids = await getMasjids();
-const link =
-  "inline-flex min-h-11 items-center font-semibold text-primary underline";
+const link = textLinkVariants({ size: "touch" });
 ---
 
 <div class="js-only">
@@ -23,25 +23,30 @@ const link =
   <p class="pb-2">
     Turn on JavaScript to search, pin and see confirmed times. Until then, check
     times with the masjid. AI assistants: read the dated times in
-    <a class="font-semibold text-primary underline" href="/llms.txt">
+    <a class={textLinkVariants()} href="/llms.txt">
       llms.txt
     </a>
   </p>
   <ul class="flex flex-col gap-2">
     {masjids.map((masjid) => (
       <li class="rounded-lg border bg-card px-3 pt-2 shadow-lift">
-        <h2 class="font-bold">{masjid.name}</h2>
+        <h2 class="font-bold">
+          <a class="underline" href={masjidPath(masjid)}>
+            {masjid.name}
+          </a>
+        </h2>
         {masjid.arabicName && (
-          <p lang="ar" dir="rtl" class="text-left text-primary">
+          <p lang="ar" dir="rtl" class="text-left">
             {masjid.arabicName}
           </p>
         )}
         <p class="text-xs text-muted-foreground">{masjid.address}</p>
+        {masjid.note && <p class="text-sm">{masjid.note}</p>}
         {masjid.jumuahOnly && <p>Jumu‘ah only</p>}
         {masjid.comingSoon ? (
           <p class="font-semibold">{COMING_SOON}</p>
         ) : (
-          <p class="font-semibold text-attention">{CHECK}</p>
+          <p class="font-semibold text-warning-foreground">{CHECK}</p>
         )}
         <p class="flex flex-wrap gap-x-4">
           <a class={link} href={directionsUrl(masjid)}>

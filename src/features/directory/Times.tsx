@@ -7,8 +7,9 @@ import {
   type Schedule,
   type State,
 } from "@/lib/schedule";
+import type { Shown } from "@/lib/shown";
 import { formatTime } from "@/lib/time";
-import { CHECK, COMING_SOON } from "@/lib/wording";
+import { CHECK, COMING_SOON, JUMUAH_ONLY } from "@/lib/wording";
 import { cn } from "@/lib/utils";
 
 /** A dash with a spoken explanation, for Friday's Dhuhr. */
@@ -32,7 +33,9 @@ export function Check({
     return (
       <span className="font-semibold text-muted-foreground">{COMING_SOON}</span>
     );
-  return <span className="font-semibold text-attention">{children}</span>;
+  return (
+    <span className="font-semibold text-warning-foreground">{children}</span>
+  );
 }
 
 export function DailyGrid({
@@ -60,7 +63,7 @@ export function DailyGrid({
               "rounded-md bg-muted py-1.5 text-xs",
               state === "next" &&
                 "bg-primary font-bold text-primary-foreground",
-              state === "past" && "text-past",
+              state === "past" && "text-subtle-foreground",
             )}
           >
             <dt>{PRAYERS[k]}</dt>
@@ -96,7 +99,9 @@ export function JumuahTimes({
             size="time"
             variant={states[k] === "next" ? "default" : "muted"}
             className={cn(
-              states[k] === "past" ? "font-normal text-past" : "font-bold",
+              states[k] === "past"
+                ? "font-normal text-subtle-foreground"
+                : "font-bold",
             )}
           >
             {formatTime(time)}
@@ -119,6 +124,33 @@ export function JumuahTimes({
           <span className="block font-semibold">At {venue.name}</span>
           {venue.address}
         </a>
+      )}
+    </>
+  );
+}
+
+/**
+ * The Jumu‘ah times a table cell or list row shows, or the Check notice. `prefixed`
+ * leads with the Jumu‘ah-only name where the surface does not already say Jumu‘ah.
+ */
+export function JumuahOrCheck({
+  masjid,
+  schedule,
+  shown,
+  prefixed,
+}: {
+  masjid: Masjid;
+  schedule: Schedule;
+  shown: Shown;
+  prefixed: boolean;
+}) {
+  return (
+    <>
+      {prefixed && JUMUAH_ONLY}
+      {shown.times === "jumuah" && schedule.jumuah ? (
+        <JumuahTimes {...schedule.jumuah} states={schedule.jumuahStates} />
+      ) : (
+        <Check masjid={masjid} />
       )}
     </>
   );

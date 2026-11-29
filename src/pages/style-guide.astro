@@ -1,0 +1,17 @@
+---
+import ThemeSwitch from "@/components/layout/ThemeSwitch";
+import StyleGuide from "@/components/sections/StyleGuide.astro";
+import { SITE } from "@/data/site";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+{/* A reference for the owner: unlinked and kept out of search results. */}
+<BaseLayout
+  title={`Style guide · ${SITE.name}`}
+  description="The colours and components this site is built from."
+  noindex
+>
+  <StyleGuide>
+    <ThemeSwitch slot="theme" client:only="react" />
+  </StyleGuide>
+</BaseLayout>

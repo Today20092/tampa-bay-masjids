@@ -1,0 +1,13 @@
+{
+  "order": 12,
+  "name": "ISSB",
+  "aliases": ["Islamic Society of Sarasota and Bradenton"],
+  "area": "Sarasota",
+  "website": "https://issb.net/",
+  "address": "4350 N Lockwood Ridge Rd, Sarasota, FL 34234",
+  "location": {
+    "address": "4350 N Lockwood Ridge Rd, Sarasota, FL 34234",
+    "lng": -82.505588,
+    "lat": 27.371834
+  }
+}

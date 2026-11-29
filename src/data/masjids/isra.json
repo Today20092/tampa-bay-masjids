@@ -1,0 +1,22 @@
+{
+  "order": 14,
+  "name": "ISRA",
+  "aliases": ["ISRA Masjid"],
+  "area": "Gibsonton",
+  "jumuah": {
+    "times": ["13:30"],
+    "source": {
+      "label": "ISRA Masjid website",
+      "url": "https://www.isramasjid.org/"
+    },
+    "checked": "2026-11-29"
+  },
+  "address": "8527 Richmond St, Gibsonton, FL 33534",
+  "location": {
+    "address": "8527 Richmond St, Gibsonton, FL 33534",
+    "lng": -82.359225,
+    "lat": 27.844136
+  },
+  "note": "Only Fajr and Isha are prayed daily in congregation. The masjid is closed at other times.",
+  "website": "https://www.isramasjid.org/"
+}

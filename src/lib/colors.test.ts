@@ -67,50 +67,39 @@ const DARK_OVERRIDES = (() => {
 // Dark tokens are the light tokens with the dark block applied over them.
 const DARK = { ...LIGHT, ...DARK_OVERRIDES };
 
-// Text pairs need 4.5:1; the friday pairs test the Jumu‘ah toggle, which is text on the page, not a fill.
+// Text pairs need 4.5:1.
 const TEXT_PAIRS: [string, string][] = [
-  ["foreground", "background"],
-  ["foreground", "card"],
-  ["primary-foreground", "primary"],
+  // Three text strengths on the three surfaces: page, card and inset.
+  ...["foreground", "muted-foreground", "subtle-foreground"].flatMap((text) =>
+    ["background", "card", "muted"].map((surface): [string, string] => [
+      text,
+      surface,
+    ]),
+  ),
+  // The accent as text, and as a fill.
   ["primary", "background"],
   ["primary", "card"],
   ["primary", "muted"],
-  ["primary", "detail"],
-  ["brand-foreground", "brand"],
-  ["muted-foreground", "muted"],
-  ["muted-foreground", "background"],
-  ["muted-foreground", "card"],
-  ["past", "row"],
-  ["past", "muted"],
-  ["past", "card"],
-  ["past", "detail"],
-  ["attention", "card"],
-  ["attention", "muted"],
-  ["attention", "background"],
-  ["gold-foreground", "gold"],
-  ["sky-foreground", "sky"],
-  ["sky-sun", "sky"],
-  ["sky-muted", "sky"],
-  ["sky-foreground", "sky-night"],
-  ["sky-sun", "sky-night"],
-  ["sky-muted", "sky-night"],
-  ["destructive", "card"],
+  ["primary-foreground", "primary"],
+  ["primary-foreground", "destructive"],
   ["secondary-foreground", "secondary"],
   ["accent-foreground", "accent"],
   ["popover-foreground", "popover"],
-  ["friday", "background"],
-  ["friday", "card"],
+  ["warning-foreground", "muted"],
+  ["destructive", "card"],
+  ["brand-foreground", "brand"],
   ["brand-action-foreground", "brand-action"],
-  // Outline and quiet buttons turn to full ink on the muted hover fill.
-  ["foreground", "muted"],
-  // The address and footnote of an opened row.
-  ["muted-foreground", "detail"],
+  ...["sky", "sky-night"].flatMap((surface) =>
+    ["sky-foreground", "sky-sun", "sky-muted"].map((text): [string, string] => [
+      text,
+      surface,
+    ]),
+  ),
 ];
 
 // Non-text pairs need 3:1.
 const NON_TEXT_PAIRS: [string, string][] = [
-  ["gold", "brand"],
-  ["brand-action", "brand"],
+  ["brand-foreground", "brand"],
   ["night-past", "sky-night"],
   ["moon", "sky-night"],
   ["ring", "background"],
@@ -144,6 +133,24 @@ function luminance(hex: string): number {
 function contrast(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
+}
+
+// Status colours are solid; their faint tints (bg-x/8) are mixed over the surface.
+const STATUSES = ["success", "info", "warning", "destructive"];
+const SURFACES = ["background", "card"];
+const TINTS = [0.04, 0.08, 0.16];
+
+function tint(hex: string, over: string, alpha: number): string {
+  const [a, b] = [hex, over].map((h) =>
+    [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)),
+  );
+  return (
+    "#" +
+    a
+      .map((v, i) => Math.round(alpha * v + (1 - alpha) * b[i]))
+      .map((v) => v.toString(16).padStart(2, "0"))
+      .join("")
+  );
 }
 
 function rawColourViolations(): string[] {
@@ -229,4 +236,32 @@ describe.each([
       `${fg} on ${bg}`,
     ).toBeGreaterThanOrEqual(3);
   });
+
+  it.each(
+    STATUSES.flatMap((s) =>
+      SURFACES.map((surface) => [`${s}-foreground`, surface]),
+    ),
+  )("status text %s on %s is at least 4.5:1", (fg, surface) => {
+    expect(
+      contrast(hexValue(t, fg), hexValue(t, surface)),
+      `${fg} on ${surface}`,
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(
+    STATUSES.flatMap((s) =>
+      SURFACES.flatMap((surface) =>
+        TINTS.map((alpha) => [s, surface, String(alpha)]),
+      ),
+    ),
+  )(
+    "status text on the %s tint over %s at alpha %s is at least 4.5:1",
+    (s, surface, alpha) => {
+      const fill = tint(hexValue(t, s), hexValue(t, surface), Number(alpha));
+      expect(
+        contrast(hexValue(t, `${s}-foreground`), fill),
+        `${s}-foreground on ${alpha} ${s} over ${surface}`,
+      ).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 });
