@@ -1,0 +1,27 @@
+{
+  "order": 15,
+  "name": "Al-Salaam",
+  "arabicName": "مسجد السلام",
+  "aliases": [
+    "Masjid Al-Salaam",
+    "Al-Salam Mosque",
+    "Islamic Society of North Pinellas"
+  ],
+  "area": "Dunedin",
+  "nameSource": "https://www.dunedinmasjid.org/",
+  "website": "https://www.dunedinmasjid.org/",
+  "jumuah": {
+    "times": ["13:30"],
+    "source": {
+      "label": "Al-Salam Mosque website",
+      "url": "https://www.dunedinmasjid.org/"
+    },
+    "checked": "2026-11-29"
+  },
+  "address": "1218 New York Ave, Dunedin, FL 34698",
+  "location": {
+    "address": "1218 New York Ave, Dunedin, FL 34698",
+    "lng": -82.779868,
+    "lat": 28.019887
+  }
+}

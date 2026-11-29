@@ -102,7 +102,7 @@ The directory palette and controls are defined in `src/styles/global.css` and th
 **Creative North Star: "The masjid notice board" (inferred)**
 
 A phone-first timetable with a wider comparison layout on desktop. Night-blue ink on paper (lamp gold on night in dark mode) carries identity, the next time and the Facebook group link; rust (coral in dark) marks anything the visitor should verify. Everything else is
-quiet so nine masjids and five times can be compared at a glance. The site follows the phone's light or dark setting unless the visitor picks Light or Dark in the footer.
+quiet so every masjid and five times can be compared at a glance. The site follows the phone's light or dark setting unless the visitor picks Light or Dark in the footer.
 
 **Key Characteristics:**
 

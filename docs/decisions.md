@@ -56,4 +56,5 @@ The combined mockup (`prototype/home-combined.html`) is approved for a local bui
 - **Link to one masjid:** an opened row or card has Share, which links to `/#<id>` and opens that masjid.
 - **Installable web app:** a web manifest and Apple touch icon. `display` is `standalone`, so a phone can install the site from the browser menu and open it without browser bars. The site adds no install button or prompt of its own. There is no service worker, so opening the app needs a connection.
 - **What's new:** `/whats-new/`, linked from the footer, lists visitor-facing changes by the day they shipped, labelled New, Improved, Fixed or Masjid. Entries are written by hand in `src/data/whats-new.ts`.
+- **Coverage (2026-11-29):** the list now reaches beyond the first masjids into Pinellas, Sarasota and southern Hillsborough. A place is listed once its own channel confirms it; times are added only where that channel states them clearly.
 - No commit, GitHub repository or deployment until the owner has seen the local site.

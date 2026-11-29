@@ -1,0 +1,34 @@
+{
+  "order": 10,
+  "name": "ISPC",
+  "aliases": ["Islamic Society of Pinellas County"],
+  "area": "Largo",
+  "website": "https://www.ispcfl.org/",
+  "iqama": {
+    "fajr": "06:05",
+    "dhuhr": "12:35",
+    "asr": "15:30",
+    "maghrib": "17:42",
+    "isha": "19:30",
+    "source": {
+      "label": "ISPC website prayer times",
+      "url": "https://www.ispcfl.org/"
+    },
+    "checked": "2026-11-29"
+  },
+  "jumuah": {
+    "timeIs": "start",
+    "times": ["13:00"],
+    "source": {
+      "label": "ISPC website",
+      "url": "https://www.ispcfl.org/"
+    },
+    "checked": "2026-11-29"
+  },
+  "address": "7100 142nd Ave N, Largo, FL 33771",
+  "location": {
+    "address": "7100 142nd Ave N, Largo, FL 33771",
+    "lng": -82.734449,
+    "lat": 27.901086
+  }
+}

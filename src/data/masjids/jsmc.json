@@ -1,0 +1,38 @@
+{
+  "order": 11,
+  "name": "JSMC",
+  "aliases": ["Jesus Son of Mary Center"],
+  "area": "Tampa",
+  "website": "https://www.jsmctampa.org/",
+  "iqamaPeriods": [
+    {
+      "from": "2026-11-29",
+      "to": "2026-11-30",
+      "fajr": "06:00",
+      "dhuhr": "13:00",
+      "asr": "16:00",
+      "maghrib": "sunset+5",
+      "isha": "19:00",
+      "source": {
+        "label": "JSMC November 2026 prayer schedule",
+        "url": "https://www.jsmctampa.org/prayer-schedule"
+      },
+      "checked": "2026-11-29"
+    }
+  ],
+  "jumuah": {
+    "timeIs": "khutbah",
+    "times": ["13:30"],
+    "source": {
+      "label": "JSMC November 2026 prayer schedule",
+      "url": "https://www.jsmctampa.org/prayer-schedule"
+    },
+    "checked": "2026-11-29"
+  },
+  "address": "3457 W Kenyon Ave, Tampa, FL 33614",
+  "location": {
+    "address": "3457 W Kenyon Ave, Tampa, FL 33614",
+    "lng": -82.49781,
+    "lat": 28.032855
+  }
+}
