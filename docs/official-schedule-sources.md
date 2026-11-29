@@ -23,3 +23,7 @@ a `checked` date. See the [proposal workflow](grok-schedule-workflow.md).
 | `al-salaam-dunedin` | [Al-Salam Mosque](https://www.dunedinmasjid.org/) home page. | The five daily values shown are adhan times; only Jumu‘ah is usable. |
 | `al-sunnah-st-pete` | [Islamic Society of St. Petersburg](https://isspmosque.com/). | The iqama list was out of date on 2026-11-29. A Mawaqit page is not confirmed as theirs. |
 | `brandon` | [Brandon Masjid](https://www.brandonmasjid.org/). | Its times looked older than the clock change on 2026-11-29. |
+
+## Drift check
+
+`node scripts/check-drift.mjs [YYYY-MM-DD]` reads each record's shown iqama and Jumu‘ah times and compares them with the timetable its own source cites, when that source is on `timing.athanplus.com` or `themasjidapp.org`. It fetches each page once, reads only the day in question, and never writes a file. A difference, a page that cannot be read, or a feed without a value for a published prayer exits 1; Maghrib stored as `sunset` wording, and any record whose source is not on those hosts, is listed as not compared or skipped rather than passed. A feed value is a lead to recheck by hand, not a confirmed time.
