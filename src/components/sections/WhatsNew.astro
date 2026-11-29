@@ -1,0 +1,72 @@
+---
+import { Badge } from "@/components/ui/badge";
+import {
+  Timeline,
+  TimelineContent,
+  TimelineIndicator,
+  TimelineItem,
+} from "@/components/ui/timeline";
+import { CHANGES, type Change } from "@/data/whats-new";
+
+// The label carries the meaning; the colour only helps scanning.
+const KINDS: Record<Change["kind"], { label: string; className: string }> = {
+  new: { label: "New", className: "bg-success text-success-foreground" },
+  improved: { label: "Improved", className: "bg-info text-info-foreground" },
+  fixed: { label: "Fixed", className: "bg-warning text-warning-foreground" },
+  masjid: {
+    label: "Masjid",
+    className: "bg-secondary text-secondary-foreground",
+  },
+};
+
+const days = Object.entries(
+  Object.groupBy(CHANGES, (change) => change.date),
+).sort(([a], [b]) => b.localeCompare(a));
+
+// A date with no time is UTC midnight, so format it in UTC to keep the day.
+const longDate = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "full",
+  timeZone: "UTC",
+});
+---
+
+<div class="mx-auto max-w-2xl">
+  <a
+    class="inline-flex min-h-11 items-center font-semibold text-primary underline"
+    href="/"
+  >
+    Back to all masjids
+  </a>
+  <h1 class="mt-2 text-2xl font-semibold sm:text-3xl">What’s new</h1>
+  <p class="mt-1 text-base">Changes to the site and its masjid listings.</p>
+  <Timeline className="mt-8">
+    {days.map(([date, changes], index) => (
+      <TimelineItem className="pb-10">
+        {/* The newest day gets the solid primary dot. */}
+        <TimelineIndicator
+          className={index === 0 ? "before:size-3.5 before:bg-primary" : ""}
+        />
+        <TimelineContent className="gap-4 text-lg leading-tight">
+          <h2 class="font-semibold">
+            <time datetime={date}>{longDate.format(new Date(date))}</time>
+          </h2>
+          <ul class="grid gap-4 text-base leading-snug">
+            {changes?.map(({ kind, text }) => (
+              <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <Badge
+                  size="pill"
+                  variant="plain"
+                  className={`w-22 font-semibold ${KINDS[kind].className}`}
+                >
+                  {KINDS[kind].label}
+                </Badge>
+                {/* On narrow screens or with enlarged text, it moves below its label. */}
+                <p class="min-w-0 flex-1 basis-40 wrap-break-word">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </TimelineContent>
+      </TimelineItem>
+    ))}
+  </Timeline>
+</div>

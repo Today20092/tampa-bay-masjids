@@ -54,6 +54,12 @@
   --color-gold-foreground: var(--gold-foreground);
   --color-past: var(--past);
   --color-attention: var(--attention);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-row: var(--row);
   --color-detail: var(--detail);
   --color-friday: var(--friday);
@@ -147,6 +153,14 @@
   --sunlight-500: #e89140;
   --white: #ffffff;
   --black: #000000;
+  /* Soft fills behind the status labels. */
+  --green-100: #d9ecdf;
+  --green-300: #8fd9b0;
+  --green-950: #12301f;
+  --blue-100: #dbe4f7;
+  --blue-950: #172746;
+  --rust-100: #f7ddcc;
+  --rust-950: #3a1d14;
 
   --background: var(--paper-200);
   --foreground: var(--ink-900);
@@ -170,6 +184,12 @@
   --gold-foreground: var(--pine-950);
   --past: var(--ink-400);
   --attention: var(--rust-700);
+  --success: var(--green-100);
+  --success-foreground: var(--green-800);
+  --info: var(--blue-100);
+  --info-foreground: var(--ink-blue-700);
+  --warning: var(--rust-100);
+  --warning-foreground: var(--rust-700);
   --row: var(--paper-400);
   --detail: var(--paper-100);
   --friday: var(--green-800);
@@ -244,6 +264,12 @@
     --ring: var(--blue-300);
     --past: var(--night-400);
     --attention: var(--coral-400);
+    --success: var(--green-950);
+    --success-foreground: var(--green-300);
+    --info: var(--blue-950);
+    --info-foreground: var(--blue-300);
+    --warning: var(--rust-950);
+    --warning-foreground: var(--coral-400);
     --row: var(--night-750);
     --detail: var(--night-850);
     --friday: var(--lamp-400);

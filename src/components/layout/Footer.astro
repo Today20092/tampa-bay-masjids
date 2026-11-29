@@ -5,62 +5,89 @@ import { Card } from "@/components/ui/card";
 import { SITE } from "@/data/site";
 import { addMasjidUrl, feedbackUrl } from "@/lib/links";
 
-const emailLinks = [
+const columns = [
   {
-    href: `mailto:${SITE.reportEmail}?subject=${encodeURIComponent("Wrong time report")}`,
-    label: "Report a wrong time",
+    title: "Directory",
+    links: [
+      { href: "/", label: "All masjids" },
+      { href: "/whats-new/", label: "What’s new" },
+    ],
   },
-  { href: addMasjidUrl, label: "Suggest a masjid to add" },
-  { href: feedbackUrl, label: "Send feedback or contact us" },
+  {
+    title: "Contact",
+    links: [
+      {
+        href: `mailto:${SITE.reportEmail}?subject=${encodeURIComponent("Wrong time report")}`,
+        label: "Report a wrong time",
+      },
+      { href: addMasjidUrl, label: "Suggest a masjid to add" },
+      { href: feedbackUrl, label: "Send feedback or contact us" },
+    ],
+  },
 ];
 ---
 
-<footer id="community" class="site-shell pb-6">
-  <Card className="on-brand flex-row flex-wrap items-end justify-between gap-5 border-0 bg-brand p-5 text-brand-foreground sm:p-6">
-    <div class="max-w-lg">
-      <p class="text-sm font-semibold">Tampa Bay Muslims on Facebook</p>
-      <p class="mt-2 text-xl font-semibold sm:text-2xl">
-        Connect with your community
-      </p>
-      <p class="mt-2 text-sm leading-relaxed">
-        Join the group to connect with Muslims across Tampa Bay.
-      </p>
-    </div>
-    <FacebookLink emphasized />
-  </Card>
-  <div class="mt-3 flex flex-col gap-2 text-sm sm:flex-row sm:flex-wrap sm:gap-x-5">
-    {emailLinks.map(({ href, label }) => (
-      <a
-        class="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline"
-        href={href}
-      >
-        <svg
-          aria-hidden="true"
-          class="size-4 shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-        >
-          <rect x="3" y="5" width="18" height="14" rx="2" />
-          <path d="m3 7 9 6 9-6" />
-        </svg>
-        {label}
-      </a>
-    ))}
+<footer id="community">
+  <div class="site-shell pb-8">
+    <Card className="on-brand flex-row flex-wrap items-end justify-between gap-5 border-0 bg-brand p-5 text-brand-foreground sm:p-6">
+      <div class="max-w-lg">
+        <p class="text-sm font-semibold">Tampa Bay Muslims on Facebook</p>
+        <p class="mt-2 text-xl font-semibold sm:text-2xl">
+          Connect with your community
+        </p>
+        <p class="mt-2 text-sm leading-relaxed">
+          Join the group to connect with Muslims across Tampa Bay.
+        </p>
+      </div>
+      <FacebookLink emphasized />
+    </Card>
   </div>
-  <p class="mt-2 text-sm">
-    Your location is never sent. If you share it, this browser keeps it until
-    you turn Nearest off.
-  </p>
-  <p class="mt-2 text-sm">
-    AI assistants can read the prayer times at{" "}
-    <a
-      class="font-semibold wrap-break-word text-primary underline"
-      href="/llms.txt"
-    >
-      {SITE.url}/llms.txt
-    </a>
-  </p>
-  <ThemeSwitch client:only="react" />
+  <div class="border-t bg-card pt-8 pb-6">
+    <div class="site-shell grid gap-6 sm:grid-cols-[2fr_1fr_1fr]">
+      <div>
+        <p class="flex items-center gap-2 font-heading text-lg font-semibold text-primary">
+          <img src="/logo-mark.svg" alt="" width="32" height="32" />
+          {SITE.name}
+        </p>
+        <p class="mt-2 max-w-[32ch] text-muted-foreground">
+          {SITE.description}
+        </p>
+      </div>
+      {columns.map(({ title, links }) => (
+        <nav aria-label={title}>
+          <h2 class="font-sans text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+            {title}
+          </h2>
+          <ul class="mt-1">
+            {links.map(({ href, label }) => (
+              <li>
+                <a
+                  class="inline-flex min-h-11 items-center underline-offset-4 hover:text-primary hover:underline"
+                  href={href}
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+    </div>
+    <div class="site-shell mt-6 border-t pt-4">
+      <p class="text-sm">
+        Your location is never sent. If you share it, this browser keeps it
+        until you turn Nearest off.
+      </p>
+      <p class="mt-2 text-sm">
+        AI assistants can read the prayer times at{" "}
+        <a
+          class="font-semibold wrap-break-word text-primary underline"
+          href="/llms.txt"
+        >
+          {SITE.url}/llms.txt
+        </a>
+      </p>
+      <ThemeSwitch client:only="react" />
+    </div>
+  </div>
 </footer>

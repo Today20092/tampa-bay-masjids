@@ -28,6 +28,10 @@ pnpm preview      # serve the built site
 
 Run `pnpm verify` before opening a code or data PR. Do not add or run tests unless the task asks for testing or verification.
 
+When a change is one a visitor would notice (a feature, a fix, or new or changed masjid times or
+details), add an entry to `src/data/whats-new.ts` in the same change, dated the day it ships. A
+recheck that changes nothing gets no entry.
+
 ## Prayer-time collection and data changes
 
 Agents may collect and prepare updates either in this project checkout or through the configured

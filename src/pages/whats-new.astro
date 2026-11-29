@@ -1,0 +1,12 @@
+---
+import WhatsNew from "@/components/sections/WhatsNew.astro";
+import { SITE } from "@/data/site";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title={`What’s new · ${SITE.name}`}
+  description="New features, fixes and masjid listing changes on Tampa Bay Masjids."
+>
+  <WhatsNew />
+</BaseLayout>
