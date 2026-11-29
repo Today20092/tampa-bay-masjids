@@ -192,6 +192,9 @@ export function MasjidTable({
                   )}
                 </p>
               )}
+              {shown.change && (
+                <p className="text-sm font-semibold">{shown.change}</p>
+              )}
               {marker && <p className="text-xs text-attention">{marker}</p>}
               <CollapsibleContent>
                 <div className="rounded-lg bg-detail p-3">
@@ -310,6 +313,11 @@ export function MasjidTable({
                     >
                       <div className="sticky left-0 w-[100cqw] p-5">
                         <MasjidNote masjid={masjid} />
+                        {shown.change && (
+                          <p className="mb-2 text-sm font-semibold">
+                            {shown.change}
+                          </p>
+                        )}
                         <RowDetail {...row} view={view} />
                       </div>
                     </TableCell>

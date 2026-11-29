@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/collapsible";
 import type { Masjid } from "@/lib/masjid-schema";
 import type { Schedule } from "@/lib/schedule";
-import { checkedMarker, shownFor, type View } from "@/lib/shown";
+import { changeLines, checkedMarker, shownFor, type View } from "@/lib/shown";
 import type { Now } from "@/lib/time";
 import {
   ArabicName,
@@ -110,6 +110,11 @@ export function PinnedCard({
             <Check masjid={masjid} />
           </p>
         )}
+        {changeLines(schedule).map((line) => (
+          <p key={line} className="text-sm font-semibold">
+            {line}
+          </p>
+        ))}
         <SpecialTimes special={schedule.special} />
         {marker && <p className="text-xs text-attention">{marker}</p>}
         <CollapsibleContent>

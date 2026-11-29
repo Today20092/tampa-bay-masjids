@@ -12,6 +12,44 @@ export interface Shown {
   /** "Dec 7–13 schedule" when the shown times come from a dated period. */
   period?: string;
   next: { line: string; checked?: string } | null;
+  /** "From Mon, Dec 7: Asr 3:45 PM" when a dated change is coming in the view. */
+  change?: string;
+}
+
+const weekdayDate = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+});
+
+/** "From Mon, Dec 7: Asr 3:45 PM, Isha 7:30 PM", for the times that change. */
+function changeLine(schedule: Schedule, kind: "daily" | "jumuah") {
+  const { daily, jumuah } = schedule.changes;
+  if (kind === "daily" && daily) {
+    const day = weekdayDate.format(new Date(`${daily.from}T00:00:00Z`));
+    const list = daily.changes.map((c) => `${c.prayer} ${formatTime(c.time)}`);
+    return `From ${day}: ${list.join(", ")}`;
+  }
+  if (kind === "jumuah" && jumuah) {
+    const day = weekdayDate.format(new Date(`${jumuah.from}T00:00:00Z`));
+    const { venue } = jumuah;
+    const at =
+      venue === undefined
+        ? ""
+        : venue === null
+          ? " at the masjid"
+          : ` at ${venue}`;
+    return `From ${day}: Jumu‘ah ${jumuah.times.map(formatTime).join(", ")}${at}`;
+  }
+  return undefined;
+}
+
+/** Every change line a masjid has, for its pinned card. */
+export function changeLines(schedule: Schedule): string[] {
+  return (["daily", "jumuah"] as const).flatMap(
+    (kind) => changeLine(schedule, kind) ?? [],
+  );
 }
 
 /** "Dec 7–13 schedule", or "Nov 30–Dec 6 schedule" across months. */
@@ -72,6 +110,7 @@ export function shownFor(
         ? { period: periodName(schedule.jumuahSpan) }
         : {}),
       next: null,
+      change: changeLine(schedule, "jumuah"),
     };
   }
   const line = nextLine(schedule);
@@ -81,6 +120,7 @@ export function shownFor(
     ...(schedule.iqama && schedule.iqamaSpan
       ? { period: periodName(schedule.iqamaSpan) }
       : {}),
+    change: changeLine(schedule, "daily"),
     next: line
       ? {
           line,
