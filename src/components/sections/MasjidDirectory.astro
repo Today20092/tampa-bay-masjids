@@ -37,6 +37,7 @@ const link =
           </p>
         )}
         <p class="text-xs text-muted-foreground">{masjid.address}</p>
+        {masjid.note && <p class="text-sm">{masjid.note}</p>}
         {masjid.jumuahOnly && <p>Jumu‘ah only</p>}
         {masjid.comingSoon ? (
           <p class="font-semibold">{COMING_SOON}</p>

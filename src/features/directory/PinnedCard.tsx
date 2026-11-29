@@ -13,6 +13,7 @@ import {
   ArabicName,
   Directions,
   JumuahLine,
+  MasjidNote,
   OtherSchedule,
   PinButton,
   PlaceLine,
@@ -77,6 +78,7 @@ export function PinnedCard({
               areaClassName="group-has-aria-expanded/card:whitespace-normal"
             />
             <ArabicName masjid={masjid} />
+            <MasjidNote masjid={masjid} />
           </div>
           {/* With enlarged text there is no room beside the name. */}
           <div className="absolute top-0 right-0 flex gap-1.5 @max-[18rem]/head:static @max-[18rem]/head:mt-2">

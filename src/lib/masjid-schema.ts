@@ -141,6 +141,8 @@ export const masjidSchema = z
     nameSource: httpsUrl.optional(),
     aliases: z.array(text).default([]),
     area: text.optional(),
+    /** A short lasting fact from the masjid's own channel, such as which prayers are in congregation or the khutbah languages. Never prayer times: those have their own dated fields that expire. */
+    note: text.max(140).optional(),
     address: text,
     /** Map point; shown on the map only when present */
     location: location.optional(),
