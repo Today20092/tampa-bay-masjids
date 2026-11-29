@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://masjids.ayoubabed.xyz/sitemap.xml
