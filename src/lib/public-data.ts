@@ -34,6 +34,7 @@ export function publicData(masjids: Masjid[]) {
       name: m.name,
       arabicName: m.arabicName ?? null,
       area: m.area ?? null,
+      note: m.note ?? null,
       address: m.address,
       directions: directionsUrl(m),
       website: m.website ?? null,
@@ -76,6 +77,7 @@ export function llmsText(masjids: Masjid[]): string {
       `- Address: ${m.address}`,
       `- Directions: ${m.directions}`,
     ];
+    if (m.note) lines.push(`- Note: ${m.note}`);
     if (m.website) lines.push(`- Website: ${m.website}`);
     if (m.whatsapp) lines.push(`- WhatsApp: ${m.whatsapp}`);
     if (m.comingSoon) lines.push(`- ${COMING_SOON}`);

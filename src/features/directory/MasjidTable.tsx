@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import {
   ArabicName,
   Directions,
+  MasjidNote,
   OtherSchedule,
   PinButton,
   PlaceLine,
@@ -161,6 +162,7 @@ export function MasjidTable({
                     view={view}
                     areaClassName="group-aria-expanded/row:whitespace-normal"
                   />
+                  <MasjidNote masjid={masjid} />
                 </CollapsibleTrigger>
                 {/* With enlarged text there is no room beside the name. */}
                 <div className="absolute top-0 right-0 flex gap-1.5 @max-[17rem]/directory:static @max-[17rem]/directory:mt-2">
@@ -305,6 +307,7 @@ export function MasjidTable({
                       className="bg-detail p-0 whitespace-normal"
                     >
                       <div className="sticky left-0 w-[100cqw] p-5">
+                        <MasjidNote masjid={masjid} />
                         <RowDetail {...row} view={view} />
                       </div>
                     </TableCell>

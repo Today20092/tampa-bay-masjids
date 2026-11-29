@@ -119,6 +119,13 @@ export function ArabicName({ masjid }: { masjid: Masjid }) {
   ) : null;
 }
 
+/** The masjid's short fact, in plain text; it wraps rather than truncates. */
+export function MasjidNote({ masjid }: { masjid: Masjid }) {
+  return masjid.note ? (
+    <span className="block text-sm font-normal">{masjid.note}</span>
+  ) : null;
+}
+
 /** Jumu‘ah times, or the notice that they exist but are no longer confirmed. */
 export function JumuahLine({
   masjid,
