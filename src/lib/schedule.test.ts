@@ -279,3 +279,32 @@ describe("dated periods", () => {
     expect(s.next).toEqual({ kind: "jumuah", time: "13:00" });
   });
 });
+
+describe("upcoming changes", () => {
+  const sheet = (from: string, asr: string) => ({
+    from,
+    to: "2026-12-31",
+    fajr: "06:10",
+    dhuhr: "13:30",
+    asr,
+    maghrib: "17:45",
+    isha: "19:30",
+    source,
+    checked: "2026-11-27",
+  });
+  // Today is Thursday Nov 26; the standing iqama has Asr at 16:15.
+  const changing = (from: string, asr = "15:45") =>
+    scheduleFor(
+      withTimes("2026-11-24", { iqamaPeriods: [sheet(from, asr)] }),
+      thursday("10:00"),
+    ).changes.daily;
+  it("names only the times that differ, from a period starting within a week", () => {
+    expect(changing("2026-12-03")).toEqual({
+      from: "2026-12-03",
+      changes: [{ prayer: "Asr", time: "15:45" }],
+    });
+    expect(changing("2026-12-04")).toBeUndefined();
+    expect(changing("2026-11-26")).toBeUndefined();
+    expect(changing("2026-12-03", "16:15")).toBeUndefined();
+  });
+});

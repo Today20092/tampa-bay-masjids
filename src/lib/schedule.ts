@@ -33,9 +33,19 @@ export interface Schedule {
   daily: { time: string | null; state: State }[];
   jumuahStates: State[];
   next: Next;
+  /** Dated periods that start within a week and change today's times. */
+  changes: {
+    daily?: {
+      from: string;
+      changes: { prayer: (typeof PRAYERS)[number]; time: string }[];
+    };
+    /** `venue` is the new venue name, `null` when it moves back to the masjid, absent when unchanged. */
+    jumuah?: { from: string; times: string[]; venue?: string | null };
+  };
 }
 
 type Span = { from: string; to: string };
+const CHANGE_DAYS = 7;
 
 const covers = (span: Span, date: string) =>
   span.from <= date && date <= span.to;
@@ -71,13 +81,57 @@ export function jumuahTimeKind(
 
 /** `now` is null until the browser knows the date, so nothing can be shown as current. */
 export function scheduleFor(masjid: Masjid, now: Now | null): Schedule {
-  if (!now) return { daily: [], jumuahStates: [], next: { kind: "none" } };
+  if (!now)
+    return { daily: [], jumuahStates: [], next: { kind: "none" }, changes: {} };
 
   const tomorrow = addDays(now.date, 1);
   const dailyPick = select(masjid.iqamaPeriods, masjid.iqama, now.date);
   const jumuahPick = select(masjid.jumuahPeriods, masjid.jumuah, now.date);
   const iqama = dailyPick?.value;
   const jumuah = jumuahPick?.value;
+  // Earliest period starting in the next week whose times (or venue) differ from today's.
+  const soon = <T extends Span>(periods: T[] | undefined): T[] =>
+    (periods ?? [])
+      .filter(
+        (p) => p.from > now.date && p.from <= addDays(now.date, CHANGE_DAYS),
+      )
+      .sort((a, b) => a.from.localeCompare(b.from));
+  const dailyNext =
+    iqama &&
+    soon(masjid.iqamaPeriods).find((p) => KEYS.some((k) => p[k] !== iqama[k]));
+  const jumuahNext =
+    jumuah &&
+    soon(masjid.jumuahPeriods).find(
+      (p) =>
+        p.times.join() !== jumuah.times.join() ||
+        JSON.stringify(p.venue) !== JSON.stringify(jumuah.venue),
+    );
+  const changes: Schedule["changes"] = {
+    ...(iqama && dailyNext
+      ? {
+          daily: {
+            from: dailyNext.from,
+            changes: KEYS.flatMap((k, i) =>
+              dailyNext[k] !== iqama[k]
+                ? [{ prayer: PRAYERS[i], time: dailyNext[k] }]
+                : [],
+            ),
+          },
+        }
+      : {}),
+    ...(jumuah && jumuahNext
+      ? {
+          jumuah: {
+            from: jumuahNext.from,
+            times: jumuahNext.times,
+            ...(JSON.stringify(jumuahNext.venue) !==
+            JSON.stringify(jumuah.venue)
+              ? { venue: jumuahNext.venue?.name ?? null }
+              : {}),
+          },
+        }
+      : {}),
+  };
   const upcoming = (time: string) => minutesOn(time, now.date) >= now.minutes;
   // Friday: a masjid that holds Jumu‘ah has no Dhuhr, even while its Jumu‘ah time is unconfirmed.
   const replacesDhuhr =
@@ -141,5 +195,6 @@ export function scheduleFor(masjid: Masjid, now: Now | null): Schedule {
     daily,
     jumuahStates,
     next,
+    changes,
   };
 }
