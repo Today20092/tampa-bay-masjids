@@ -29,4 +29,4 @@ Extract a section for a band you would move as one unit; share a component on it
 sooner when behaviour or accessibility must stay identical.
 
 Deviations: `src/content.config.ts` loads the JSON files from `src/data/masjids/` instead of
-`src/content/`, as the spec asks. No sitemap integration for a one-page site.
+`src/content/`, as the spec asks. No sitemap integration for a two-page site.
