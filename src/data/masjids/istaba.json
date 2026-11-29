@@ -21,13 +21,13 @@
     "fajr": "06:10",
     "dhuhr": "12:50",
     "asr": "15:55",
-    "maghrib": "17:44",
+    "maghrib": "sunset+10",
     "isha": "19:15",
     "source": {
       "label": "ISTABA prayer widget",
       "url": "https://themasjidapp.org/7856/prayers"
     },
-    "checked": "2026-11-26"
+    "checked": "2026-11-29"
   },
   "jumuah": {
     "timeIs": "khutbah",
