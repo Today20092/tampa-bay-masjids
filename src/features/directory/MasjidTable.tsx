@@ -31,6 +31,7 @@ import {
   SourceAndActions,
 } from "./MasjidDetail";
 import { MasjidMark } from "./MasjidMark";
+import { SpecialTimes } from "./SpecialTimes";
 import { Check, DailyGrid, JumuahTimes, Replaced } from "./Times";
 
 export interface Row {
@@ -84,6 +85,7 @@ function Cells({
 function RowDetail({ masjid, schedule, view }: Row & { view: View }) {
   return (
     <div className="flex flex-col gap-2 text-sm">
+      <SpecialTimes special={schedule.special} />
       <OtherSchedule masjid={masjid} schedule={schedule} view={view} />
       <div>
         {masjid.arabicName && (

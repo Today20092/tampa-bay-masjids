@@ -15,13 +15,21 @@ const FRESHNESS_RULE =
   `jumuah.timeIs says what the Jumu‘ah times are: "khutbah", "start" (the service start) or "iqama". When it is absent the source did not say, so do not call them either khutbah or iqama. ` +
   `If iqamaPeriods or jumuahPeriods is present, pick the period whose from and to cover today ` +
   `(inclusive, ${TIME_ZONE}); its validThrough is its to date, and the ${STALE_AFTER_DAYS}-day limit does not apply. ` +
-  `If no period covers today, use iqama or jumuah.`;
+  `If no period covers today, use iqama or jumuah. ` +
+  `An eid entry is an Eid prayer (eid "fitr" is Eid al-Fitr, "adha" is Eid al-Adha) on its date. ` +
+  `List it only from 14 days before its date through its validThrough, which is the date itself; ` +
+  `never after. A ramadan entry has taraweeh and/or qiyam times on each night from its from date ` +
+  `through its validThrough, which is its to date; list it only while today is in that span. ` +
+  `Eid and Ramadan times are not stated as khutbah or prayer, so do not call them either.`;
 
 const dated = <T extends { checked: string }>(set: T | undefined) =>
   set ? { ...set, validThrough: validThrough(set.checked) } : null;
 
 const datedPeriods = <T extends { to: string }>(periods: T[] | undefined) =>
   periods?.map((period) => ({ ...period, validThrough: period.to })) ?? null;
+
+const datedEid = (eids: Masjid["eid"]) =>
+  eids?.map((eid) => ({ ...eid, validThrough: eid.date })) ?? null;
 
 export function publicData(masjids: Masjid[]) {
   return {
@@ -45,6 +53,8 @@ export function publicData(masjids: Masjid[]) {
       iqamaPeriods: datedPeriods(m.iqamaPeriods),
       jumuah: dated(m.jumuah),
       jumuahPeriods: datedPeriods(m.jumuahPeriods),
+      eid: datedEid(m.eid),
+      ramadan: datedPeriods(m.ramadan),
     })),
   };
 }
@@ -96,6 +106,19 @@ export function llmsText(masjids: Masjid[]): string {
       );
     else if (!m.comingSoon && !m.jumuahPeriods?.length)
       lines.push(`- Jumu‘ah: ${CHECK.toLowerCase()}`);
+    for (const eid of m.eid ?? [])
+      lines.push(
+        `- ${eid.eid === "fitr" ? "Eid al-Fitr" : "Eid al-Adha"} ${eid.date}: ${eid.times.join(", ")}${eid.venue ? ` at ${eid.venue.name}, ${eid.venue.address}` : ""} (${from(eid)})`,
+      );
+    for (const nights of m.ramadan ?? []) {
+      const times = [
+        nights.taraweeh && `Taraweeh ${nights.taraweeh}`,
+        nights.qiyam && `Qiyam ${nights.qiyam}`,
+      ].filter(Boolean);
+      lines.push(
+        `- Ramadan nights ${nights.from} to ${nights.to}: ${times.join(", ")} (${from(nights)})`,
+      );
+    }
     if (!m.comingSoon && m.jumuahPeriods?.length) {
       lines.push("- Jumu‘ah periods (use the one covering today):");
       for (const period of m.jumuahPeriods) {
