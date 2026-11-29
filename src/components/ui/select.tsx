@@ -25,6 +25,9 @@ export const selectTriggerVariants = cva(
         default: "",
         lg: "min-h-10 sm:min-h-9",
         sm: "min-h-8 gap-1.5 px-[calc(--spacing(2.5)-1px)] sm:min-h-7",
+        // A 44px picker on a card surface, with 16px text at every width.
+        touch:
+          "min-h-11 min-w-0 bg-card text-base sm:max-w-sm sm:text-base dark:bg-card",
       },
     },
   },
