@@ -103,7 +103,7 @@ export function PlaceLine({
         <span className={cn("truncate", areaClassName)}>{masjid.area}</span>
       )}
       {miles !== undefined && (
-        <span className="shrink-0 whitespace-pre">
+        <span className="shrink-0 whitespace-pre print:hidden">
           {masjid.area && " · "}
           {formatMiles(miles) + to}
         </span>

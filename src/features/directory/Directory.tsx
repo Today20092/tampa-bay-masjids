@@ -1,4 +1,4 @@
-import { LocateFixedIcon, SearchIcon, XIcon } from "lucide-react";
+import { LocateFixedIcon, PrinterIcon, SearchIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription } from "@/components/ui/empty";
@@ -13,6 +13,7 @@ import type { Masjid } from "@/lib/masjid-schema";
 import { byDistance } from "@/lib/distance";
 import { readPins, writePins } from "@/lib/pins";
 import { scheduleFor } from "@/lib/schedule";
+import { formatDateWithYear } from "@/lib/time";
 import {
   closeSearch,
   FIRST_VISIT,
@@ -31,6 +32,7 @@ import { AreaMap } from "./AreaMap";
 import { SolarClock } from "./SolarClock";
 import { PinnedCard } from "./PinnedCard";
 import { ShareButton } from "./ShareButton";
+import { SITE } from "@/data/site";
 import { checkedRange, shownFor, type View } from "@/lib/shown";
 import { useNearest } from "./useNearest";
 import { useNow } from "./useNow";
@@ -90,6 +92,8 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
     nearest.here,
   );
   const { searching, showSearch, pinned, rows } = listing(visit, all);
+  // Paper lists every masjid; on screen the pinned ones sit in the cards instead.
+  const printed = searching ? rows : all;
   const checked = checkedRange(
     rows.flatMap(
       (row) => shownFor(row.masjid, row.schedule, view).checked ?? [],
@@ -123,13 +127,14 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
 
   return (
     <div className="flex flex-col gap-6">
+      <h1 className="hidden text-xl font-bold print:block">{SITE.name}</h1>
       <ToggleGroup
         aria-label="Prayer schedule"
         value={[view]}
         // Pressing the active choice again must not leave neither selected.
         onValueChange={([value]) => value && setChosenView(value as View)}
         size="touch"
-        className="w-full gap-4 rounded-none! border-b sm:w-fit"
+        className="w-full gap-4 rounded-none! border-b sm:w-fit print:hidden"
       >
         {(
           [
@@ -147,7 +152,10 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
         ))}
       </ToggleGroup>
       {now && pinned.length > 0 && (
-        <section aria-labelledby="pinned-heading" className="space-y-3">
+        <section
+          aria-labelledby="pinned-heading"
+          className="space-y-3 print:hidden"
+        >
           <h2 id="pinned-heading" className="text-base font-semibold">
             Pinned masjids
           </h2>
@@ -167,7 +175,9 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
         </section>
       )}
 
-      <SolarClock location={nearest} />
+      <div className="print:hidden">
+        <SolarClock location={nearest} />
+      </div>
 
       <AreaMap
         rows={all}
@@ -239,7 +249,7 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
           </Button>
         )}
       </AreaMap>
-      <p role="status" className="sr-only">
+      <p role="status" className="sr-only print:hidden">
         {status}
       </p>
 
@@ -252,34 +262,45 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
               <h2 className="text-lg font-semibold tracking-tight">
                 {view === "daily" ? "Daily iqama times" : "Jumu‘ah times"}
               </h2>
-              <Button
-                variant="outline"
-                size="touch"
-                data-key="nearest"
-                aria-pressed={nearest.on}
-                className="font-semibold aria-pressed:border-primary aria-pressed:bg-muted aria-pressed:text-primary aria-pressed:shadow-pressed forced-colors:aria-pressed:border-4"
-                onClick={nearest.toggle}
-              >
-                {nearest.finding ? (
-                  // The status line below speaks the progress.
-                  <Spinner
-                    role={undefined}
-                    aria-label={undefined}
-                    aria-hidden="true"
-                    className="motion-reduce:animate-none"
-                  />
-                ) : (
-                  <LocateFixedIcon aria-hidden="true" />
-                )}
-                Nearest
-              </Button>
+              <div className="flex flex-wrap gap-2 print:hidden">
+                <Button
+                  variant="outline"
+                  size="touch"
+                  className="font-semibold"
+                  onClick={() => window.print()}
+                >
+                  <PrinterIcon aria-hidden="true" />
+                  Print
+                </Button>
+                <Button
+                  variant="outline"
+                  size="touch"
+                  data-key="nearest"
+                  aria-pressed={nearest.on}
+                  className="font-semibold aria-pressed:border-primary aria-pressed:bg-muted aria-pressed:text-primary aria-pressed:shadow-pressed forced-colors:aria-pressed:border-4"
+                  onClick={nearest.toggle}
+                >
+                  {nearest.finding ? (
+                    // The status line below speaks the progress.
+                    <Spinner
+                      role={undefined}
+                      aria-label={undefined}
+                      aria-hidden="true"
+                      className="motion-reduce:animate-none"
+                    />
+                  ) : (
+                    <LocateFixedIcon aria-hidden="true" />
+                  )}
+                  Nearest
+                </Button>
+              </div>
             </div>
             {/* Only a failure or an old position is shown: the button and the miles show the rest. */}
             <div
               className={
                 nearest.failed || nearest.old
-                  ? "flex flex-wrap items-center gap-x-2 pt-2 text-xs text-muted-foreground"
-                  : "sr-only"
+                  ? "flex flex-wrap items-center gap-x-2 pt-2 text-xs text-muted-foreground print:hidden"
+                  : "sr-only print:hidden"
               }
             >
               <p role="status">{nearest.message}</p>
@@ -299,9 +320,16 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
               )}
             </div>
           </div>
+          {now && (
+            <p className="hidden print:block">
+              Printed {formatDateWithYear(now.date)}. Times change; check{" "}
+              {SITE.url.replace("https://", "")} or the masjid.
+            </p>
+          )}
           {rows.length ? (
             <MasjidTable
-              rows={rows}
+              rows={printed}
+              searching={searching}
               view={view}
               now={now}
               openId={openId}
@@ -330,13 +358,13 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
             </Empty>
           )}
           {checked && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground print:hidden">
               Times checked {checked}. Tap a masjid for its source.
             </p>
           )}
         </div>
       )}
-      <div className="py-2">
+      <div className="py-2 print:hidden">
         <ShareButton className="w-full sm:w-fit" />
       </div>
     </div>
