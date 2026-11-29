@@ -1,5 +1,6 @@
 import { MapIcon } from "lucide-react";
 import { Component, lazy, Suspense, useState, type ReactNode } from "react";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MAP_HELP } from "@/lib/wording";
@@ -30,7 +31,9 @@ class MapError extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
   render() {
     return this.state.failed ? (
-      <p>Map unavailable. Use the directory above for directions.</p>
+      <Alert variant="warning">
+        Map unavailable. Use the directory above for directions.
+      </Alert>
     ) : (
       this.props.children
     );

@@ -129,6 +129,7 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
         // Pressing the active choice again must not leave neither selected.
         onValueChange={([value]) => value && setChosenView(value as View)}
         size="touch"
+        variant="underline"
         className="w-full gap-4 rounded-none! border-b sm:w-fit"
       >
         {(
@@ -140,7 +141,11 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
           <ToggleGroupItem
             key={value}
             value={value}
-            className={`flex-1 rounded-none! border-0 border-b-2 border-transparent px-3 font-semibold text-muted-foreground hover:bg-transparent data-pressed:bg-transparent forced-colors:border-b-0 forced-colors:data-pressed:border-b-4 ${value === "daily" ? "data-pressed:border-primary data-pressed:text-primary" : "data-pressed:border-friday data-pressed:text-friday"}`}
+            className={
+              value === "jumuah"
+                ? "flex-1 data-pressed:border-friday data-pressed:text-friday"
+                : "flex-1"
+            }
           >
             {label}
           </ToggleGroupItem>
@@ -183,7 +188,7 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
           className="min-w-0 flex-1 basis-48"
         >
           <div className="flex flex-wrap gap-2">
-            <InputGroup className="min-h-13 flex-1 basis-40 bg-card text-base **:[input]:h-12.5 **:[input]:leading-normal sm:text-base dark:bg-card">
+            <InputGroup size="lg" className="flex-1 basis-40">
               <InputGroupAddon>
                 <SearchIcon
                   aria-hidden="true"
@@ -253,11 +258,11 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
                 {view === "daily" ? "Daily iqama times" : "Jumu‘ah times"}
               </h2>
               <Button
-                variant="outline"
+                variant="toggle"
                 size="touch"
                 data-key="nearest"
                 aria-pressed={nearest.on}
-                className="font-semibold aria-pressed:border-primary aria-pressed:bg-muted aria-pressed:text-primary aria-pressed:shadow-pressed forced-colors:aria-pressed:border-4"
+                className="font-semibold"
                 onClick={nearest.toggle}
               >
                 {nearest.finding ? (

@@ -1,12 +1,12 @@
 ---
 import Directory from "@/features/directory/Directory";
 import { directionsUrl, masjidPath, reportUrl } from "@/lib/links";
+import { textLinkVariants } from "@/components/ui/text-link";
 import { getMasjids } from "@/lib/masjids";
 import { CHECK, COMING_SOON } from "@/lib/wording";
 
 const masjids = await getMasjids();
-const link =
-  "inline-flex min-h-11 items-center font-semibold text-primary underline";
+const link = textLinkVariants({ size: "touch" });
 ---
 
 <div class="js-only">
@@ -23,7 +23,7 @@ const link =
   <p class="pb-2">
     Turn on JavaScript to search, pin and see confirmed times. Until then, check
     times with the masjid. AI assistants: read the dated times in
-    <a class="font-semibold text-primary underline" href="/llms.txt">
+    <a class={textLinkVariants()} href="/llms.txt">
       llms.txt
     </a>
   </p>

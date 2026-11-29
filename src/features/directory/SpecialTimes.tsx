@@ -1,3 +1,4 @@
+import { textLinkVariants } from "@/components/ui/text-link";
 import { directionsUrl } from "@/lib/links";
 import type { SpecialPrayers } from "@/lib/special-prayers";
 import { formatDate, formatTime, formatWeekdayDate } from "@/lib/time";
@@ -15,7 +16,7 @@ function Source({
       Source:{" "}
       {source.url ? (
         <a
-          className="font-semibold text-primary underline"
+          className={textLinkVariants()}
           href={source.url}
           target="_blank"
           rel="noopener"

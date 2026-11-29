@@ -250,7 +250,7 @@ A raised button sinks 1px and takes `shadow-pressed` while pressed; a switched-o
 
 ## Shapes
 
-10px controls, 14px cards, 8px time tiles. The Daily / Jumu‘ah selector groups two rounded segments.
+10px controls, 14px cards, 8px time tiles. The Daily / Jumu‘ah selector is underlined tabs, a line under the chosen one, with no box.
 
 ## Components
 
@@ -261,15 +261,25 @@ shadows, the global focus outline, `touch` sizes and the browser's search clear 
 with `--diff` before overwriting one, so those adjustments are not lost.
 
 - **Button** `size="touch"`: at least 44px both ways, label may wrap. Links use `buttonVariants`
-  on an `<a>`.
-- **ToggleGroup** `size="touch"`: when selected, Daily uses `primary` and Jumu‘ah uses `friday`.
-  The footer Theme switch (Auto, Light, Dark) uses the same `primary` underline. Auto saves nothing.
-- **InputGroup**: search, with its icon inside the field, at least 44px, 16px text. Close search
-  stays a separate button, which wraps below with enlarged text.
-- **Select**: the map's masjid picker, with 44px options.
+  on an `<a>`. Variants: `destructive` (a filled red action), `toggle` (an outline button that stays
+  sunk while on, such as Nearest, with a heavier outline in forced colours). A loading spinner takes
+  its variant's text colour.
+- **Alert** (`success`, `info`, `warning`, `error`): a bordered message with a tint. The map's
+  "Map unavailable" notice uses `warning`.
+- **Text link**: underlined, `primary`, from `textLinkVariants` in `src/components/ui/text-link.ts`
+  (`size="touch"` for a 44px line of its own).
+- **ToggleGroup** `variant="underline"` `size="touch"`: tabs with a 2px line under the chosen one.
+  When selected, Daily uses `primary` and Jumu‘ah sets `friday` on its own item. The footer Theme
+  switch (Auto, Light, Dark) uses the same `primary` underline. Auto saves nothing.
+- **InputGroup** `size="lg"`: search, with its icon inside the field, 52px tall with 16px text. The
+  directory's search and the style guide's sample both use it. Close search stays a separate
+  button, which wraps below with enlarged text.
+- **Select**: the map's masjid picker, `size="touch"`, with 44px options.
 - **Card**: pinned card, sun panel, narrow masjid list, map popup and footer community box.
 - **Timeline**: the days on What's new. Its dots and line are decoration and hidden from screen readers.
-- **Badge**: Jumu‘ah time tiles (`time`), the table's next-time pill (`pill`) and What's new labels (`pill`). Flat.
+- **Badge**: Jumu‘ah time tiles (`time`), the table's next-time pill (`pill`) and What's new labels
+  (`pill`, variants `success`, `info`, `warning`, `secondary`). Flat. Status tints are 8% of the
+  colour in light and 16% in dark.
 - **Spinner**: inside Nearest and Use my location while they work.
 - **Skeleton**: the box behind "Loading map…".
 - **Collapsible**: pinned masjid and narrow-list row whose arrow and name open details in place,

@@ -1,6 +1,7 @@
 ---
 import MasjidTimes from "@/features/directory/MasjidTimes";
 import { SITE } from "@/data/site";
+import { textLinkVariants } from "@/components/ui/text-link";
 import { directionsUrl } from "@/lib/links";
 import { getMasjids } from "@/lib/masjids";
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -39,8 +40,7 @@ const jsonLd = JSON.stringify({
   url: canonical.href,
   ...(masjid.website && { sameAs: masjid.website }),
 }).replace(/</g, "\\u003c");
-const link =
-  "inline-flex min-h-11 items-center font-semibold text-primary underline";
+const link = textLinkVariants({ size: "touch" });
 ---
 
 <BaseLayout title={title} description={description}>

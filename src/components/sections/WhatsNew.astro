@@ -6,17 +6,18 @@ import {
   TimelineIndicator,
   TimelineItem,
 } from "@/components/ui/timeline";
+import { textLinkVariants } from "@/components/ui/text-link";
 import { CHANGES, type Change } from "@/data/whats-new";
 
 // The label carries the meaning; the colour only helps scanning.
-const KINDS: Record<Change["kind"], { label: string; className: string }> = {
-  new: { label: "New", className: "bg-success/8 text-success-foreground" },
-  improved: { label: "Improved", className: "bg-info/8 text-info-foreground" },
-  fixed: { label: "Fixed", className: "bg-warning/8 text-warning-foreground" },
-  masjid: {
-    label: "Masjid",
-    className: "bg-secondary text-secondary-foreground",
-  },
+const KINDS: Record<
+  Change["kind"],
+  { label: string; variant: "success" | "info" | "warning" | "secondary" }
+> = {
+  new: { label: "New", variant: "success" },
+  improved: { label: "Improved", variant: "info" },
+  fixed: { label: "Fixed", variant: "warning" },
+  masjid: { label: "Masjid", variant: "secondary" },
 };
 
 const days = Object.entries(
@@ -31,10 +32,7 @@ const longDate = new Intl.DateTimeFormat("en-US", {
 ---
 
 <div class="mx-auto max-w-2xl">
-  <a
-    class="inline-flex min-h-11 items-center font-semibold text-primary underline"
-    href="/"
-  >
+  <a class={textLinkVariants({ size: "touch" })} href="/">
     Back to all masjids
   </a>
   <h1 class="mt-2 text-2xl font-semibold sm:text-3xl">What’s new</h1>
@@ -55,8 +53,8 @@ const longDate = new Intl.DateTimeFormat("en-US", {
               <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <Badge
                   size="pill"
-                  variant="plain"
-                  className={`w-22 font-semibold ${KINDS[kind].className}`}
+                  variant={KINDS[kind].variant}
+                  className="w-22 font-semibold"
                 >
                   {KINDS[kind].label}
                 </Badge>

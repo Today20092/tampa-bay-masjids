@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Fragment } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { textLinkVariants } from "@/components/ui/text-link";
 import { SITE } from "@/data/site";
 import { formatMiles } from "@/lib/distance";
 import { directionsUrl, masjidPath, masjidUrl, reportUrl } from "@/lib/links";
@@ -199,7 +200,7 @@ export function TimesFootnote({
   // Inline padding widens the tap area without breaking the line apart.
   const link = (url: string, children: React.ReactNode) => (
     <a
-      className="py-1.5 font-semibold text-primary underline"
+      className={textLinkVariants({ className: "py-1.5" })}
       href={url}
       target="_blank"
       rel="noopener"
@@ -233,7 +234,7 @@ export function TimesFootnote({
             ))}
       </p>
       <a
-        className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline"
+        className={textLinkVariants({ size: "touch", className: "text-sm" })}
         href={reportUrl(masjid)}
       >
         Report a wrong time

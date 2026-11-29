@@ -3,6 +3,7 @@ import FacebookLink from "./FacebookLink.astro";
 import ThemeSwitch from "./ThemeSwitch";
 import { Card } from "@/components/ui/card";
 import { SITE } from "@/data/site";
+import { textLinkVariants } from "@/components/ui/text-link";
 import { addMasjidUrl, feedbackUrl } from "@/lib/links";
 
 const columns = [
@@ -81,7 +82,7 @@ const columns = [
       <p class="mt-2 text-sm">
         AI assistants can read the prayer times at{" "}
         <a
-          class="font-semibold wrap-break-word text-primary underline"
+          class={textLinkVariants({ className: "wrap-break-word" })}
           href="/llms.txt"
         >
           {SITE.url}/llms.txt

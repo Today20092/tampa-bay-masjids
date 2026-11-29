@@ -192,7 +192,7 @@ export default function MapView({
           <SelectLabel className="mb-0 text-sm font-semibold sm:text-sm">
             Choose a masjid
           </SelectLabel>
-          <SelectTrigger className="min-h-11 min-w-0 bg-card text-base sm:max-w-sm sm:text-base dark:bg-card">
+          <SelectTrigger size="touch">
             <SelectValue placeholder="Select a masjid" />
           </SelectTrigger>
           <SelectPopup alignItemWithTrigger={false}>

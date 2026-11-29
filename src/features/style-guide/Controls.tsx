@@ -20,9 +20,6 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
-const TAB =
-  "flex-1 rounded-none! border-0 border-b-2 border-transparent px-3 font-semibold text-muted-foreground hover:bg-transparent data-pressed:bg-transparent forced-colors:border-b-0 forced-colors:data-pressed:border-b-4";
-
 const field = "flex flex-col gap-1.5 text-sm";
 
 /** The controls that need JavaScript, so each one can be tried. */
@@ -33,23 +30,21 @@ export default function Controls() {
         aria-label="Prayer schedule example"
         defaultValue={["daily"]}
         size="touch"
+        variant="underline"
         className="w-full gap-4 rounded-none! border-b sm:w-fit"
       >
-        <ToggleGroupItem
-          value="daily"
-          className={`${TAB} data-pressed:border-primary data-pressed:text-primary`}
-        >
+        <ToggleGroupItem value="daily" className="flex-1">
           Daily
         </ToggleGroupItem>
         <ToggleGroupItem
           value="jumuah"
-          className={`${TAB} data-pressed:border-friday data-pressed:text-friday`}
+          className="flex-1 data-pressed:border-friday data-pressed:text-friday"
         >
           Jumu‘ah
         </ToggleGroupItem>
       </ToggleGroup>
 
-      <InputGroup className="min-h-13 bg-card text-base dark:bg-card">
+      <InputGroup size="lg">
         <InputGroupAddon>
           <SearchIcon
             aria-hidden="true"

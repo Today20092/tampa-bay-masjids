@@ -1,4 +1,5 @@
 ---
+import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -14,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { textLinkVariants } from "@/components/ui/text-link";
 import { Directions, PinButton } from "@/features/directory/MasjidDetail";
 import { MasjidMark } from "@/features/directory/MasjidMark";
 import { ShareButton } from "@/features/directory/ShareButton";
@@ -148,10 +150,7 @@ const row = "flex flex-wrap items-center gap-3";
 <slot name="theme" />
 <nav aria-label="Style guide sections" class="mt-4 flex flex-wrap gap-x-4">
   {SECTIONS.map(([id, name]) => (
-    <a
-      class="inline-flex min-h-11 items-center font-semibold text-primary underline"
-      href={`#${id}`}
-    >
+    <a class={textLinkVariants({ size: "touch" })} href={`#${id}`}>
       {name}
     </a>
   ))}
@@ -272,6 +271,9 @@ const row = "flex flex-wrap items-center gap-3";
   <Button size="touch" variant="link">
     Link
   </Button>
+  <Button size="touch" variant="destructive">
+    Destructive
+  </Button>
 </div>
 <p class={label}>States</p>
 <div class={row}>
@@ -281,12 +283,7 @@ const row = "flex flex-wrap items-center gap-3";
   <Button size="touch" loading>
     Loading
   </Button>
-  <Button
-    size="touch"
-    variant="outline"
-    aria-pressed="true"
-    className="aria-pressed:border-primary aria-pressed:bg-muted aria-pressed:text-primary aria-pressed:shadow-pressed"
-  >
+  <Button size="touch" variant="toggle" aria-pressed="true">
     Pressed
   </Button>
 </div>
@@ -342,32 +339,16 @@ const row = "flex flex-wrap items-center gap-3";
 </div>
 <p class={label}>What’s new labels</p>
 <div class={row}>
-  <Badge
-    size="pill"
-    variant="plain"
-    className="w-22 bg-success/8 font-semibold text-success-foreground"
-  >
+  <Badge size="pill" variant="success" className="w-22 font-semibold">
     New
   </Badge>
-  <Badge
-    size="pill"
-    variant="plain"
-    className="w-22 bg-info/8 font-semibold text-info-foreground"
-  >
+  <Badge size="pill" variant="info" className="w-22 font-semibold">
     Improved
   </Badge>
-  <Badge
-    size="pill"
-    variant="plain"
-    className="w-22 bg-warning/8 font-semibold text-warning-foreground"
-  >
+  <Badge size="pill" variant="warning" className="w-22 font-semibold">
     Fixed
   </Badge>
-  <Badge
-    size="pill"
-    variant="plain"
-    className="w-22 bg-secondary font-semibold text-secondary-foreground"
-  >
+  <Badge size="pill" variant="secondary" className="w-22 font-semibold">
     Masjid
   </Badge>
 </div>
@@ -376,8 +357,7 @@ const row = "flex flex-wrap items-center gap-3";
   Alerts and messages
 </h2>
 <p class={lede}>
-  The site has no alert box component. These are the messages it shows today,
-  followed by the status colours an alert would use.
+  The messages the site shows today, then the alert variants used for status.
 </p>
 <div class="mt-4 grid max-w-xl gap-3">
   <p>
@@ -398,18 +378,10 @@ const row = "flex flex-wrap items-center gap-3";
       </Button>
     </EmptyContent>
   </Empty>
-  <p class="rounded-lg bg-success/8 p-3 font-semibold text-success-foreground">
-    Success colours: link copied.
-  </p>
-  <p class="rounded-lg bg-info/8 p-3 font-semibold text-info-foreground">
-    Info colours: times change on Monday.
-  </p>
-  <p class="rounded-lg bg-warning/8 p-3 font-semibold text-warning-foreground">
-    Warning colours: check with the masjid.
-  </p>
-  <p class="rounded-lg border border-destructive p-3 font-semibold text-destructive">
-    Error colour: location could not be found.
-  </p>
+  <Alert variant="success">Success: link copied.</Alert>
+  <Alert variant="info">Info: times change on Monday.</Alert>
+  <Alert variant="warning">Warning: check with the masjid.</Alert>
+  <Alert variant="error">Error: location could not be found.</Alert>
 </div>
 
 <h2 id="forms" class={h2}>
