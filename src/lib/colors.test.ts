@@ -72,6 +72,7 @@ const TEXT_PAIRS: [string, string][] = [
   ["foreground", "background"],
   ["foreground", "card"],
   ["primary-foreground", "primary"],
+  ["primary-foreground", "destructive"],
   ["primary", "background"],
   ["primary", "card"],
   ["primary", "muted"],
