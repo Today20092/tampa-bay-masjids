@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  activeSet,
   clock,
   compareIqama,
   parseAthan,
@@ -73,6 +74,12 @@ describe("drift check", () => {
     expect(() =>
       parseMasjidApp(masjidApp("November 28", { 333: day333 }), "2026-11-29"),
     ).toThrow("does not show November 29");
+  });
+
+  it("checks a standing block on day 13 after checked but not on day 14", () => {
+    const masjid = { iqama: { checked: "2026-11-01", fajr: "06:10" } };
+    expect(activeSet(masjid, "iqama", "2026-11-14")).toBe(masjid.iqama);
+    expect(activeSet(masjid, "iqama", "2026-11-15")).toBeNull();
   });
 
   it("compares per prayer and leaves sunset wording and unpublished prayers unchecked", () => {

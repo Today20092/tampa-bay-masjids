@@ -281,6 +281,11 @@ export function MasjidTable({
                           className="block sm:text-sm"
                           areaClassName="whitespace-normal"
                         />
+                        {shown.change && (
+                          <span className="block font-semibold whitespace-normal">
+                            {shown.change}
+                          </span>
+                        )}
                         {marker && (
                           <span className="block font-normal text-attention">
                             {marker}
@@ -313,11 +318,6 @@ export function MasjidTable({
                     >
                       <div className="sticky left-0 w-[100cqw] p-5">
                         <MasjidNote masjid={masjid} />
-                        {shown.change && (
-                          <p className="mb-2 text-sm font-semibold">
-                            {shown.change}
-                          </p>
-                        )}
                         <RowDetail {...row} view={view} />
                       </div>
                     </TableCell>

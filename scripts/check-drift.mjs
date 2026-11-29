@@ -165,15 +165,15 @@ function compareJumuah(stored, feed) {
   );
 }
 
-/** The period covering the date, otherwise the standing block while it is still shown (14 days after `checked`). */
-function activeSet(masjid, kind, today) {
+/** The period covering the date, otherwise the standing block while it is still shown (under 14 days after `checked`). */
+export function activeSet(masjid, kind, today) {
   const period = (masjid[`${kind}Periods`] ?? []).find(
     (p) => p.from <= today && today <= p.to,
   );
   if (period) return period;
   // shortcut: ignores the clock-change expiry, so a block can be compared after the site hides it; add that rule when it matters.
   const block = masjid[kind];
-  return block && today <= addDays(block.checked, 14) ? block : null;
+  return block && today < addDays(block.checked, 14) ? block : null;
 }
 
 async function fetchText(url) {
