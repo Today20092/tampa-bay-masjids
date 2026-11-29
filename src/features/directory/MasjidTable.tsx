@@ -2,11 +2,7 @@ import { ChevronDownIcon } from "lucide-react";
 import { Fragment } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import {
   Table,
   TableBody,
@@ -29,6 +25,7 @@ import {
   PlaceLine,
   SourceAndActions,
 } from "./MasjidDetail";
+import { MasjidHead, MasjidHeadTrigger } from "./MasjidHead";
 import { MasjidMark } from "./MasjidMark";
 import { Check, DailyGrid, JumuahTimes, Replaced } from "./Times";
 
@@ -140,39 +137,20 @@ export function MasjidTable({
               render={<li />}
               className="flex flex-col gap-2 px-3 py-3"
             >
-              {/* The icons overlay the button's first line, so the location keeps the full width. */}
-              <div className="relative">
-                <CollapsibleTrigger
-                  className="group/row flex w-full flex-col items-stretch gap-1 text-left font-semibold"
-                  data-key={`row-${masjid.id}`}
-                >
-                  <span className="flex min-h-11 items-center gap-2 pr-26 @max-[17rem]/directory:flex-wrap @max-[17rem]/directory:pr-0">
-                    <ChevronDownIcon
-                      aria-hidden="true"
-                      className="size-4 shrink-0 group-aria-expanded/row:rotate-180"
-                    />
-                    <MasjidMark masjid={masjid} />
-                    <span className="min-w-0 flex-1 @max-[17rem]/directory:min-w-24">
-                      {masjid.name}
-                    </span>
-                  </span>
+              <MasjidHead
+                {...row}
+                view={view}
+                pinned={pinned}
+                onPin={() => onPin(masjid.id)}
+              >
+                <MasjidHeadTrigger masjid={masjid} className="font-semibold">
                   <PlaceLine
                     {...row}
                     view={view}
-                    areaClassName="group-aria-expanded/row:whitespace-normal"
+                    areaClassName="group-aria-expanded/trigger:whitespace-normal"
                   />
-                </CollapsibleTrigger>
-                {/* With enlarged text there is no room beside the name. */}
-                <div className="absolute top-0 right-0 flex gap-1.5 @max-[17rem]/directory:static @max-[17rem]/directory:mt-2">
-                  <Directions {...row} view={view} iconOnly />
-                  <PinButton
-                    masjid={masjid}
-                    pinned={pinned}
-                    onPin={() => onPin(masjid.id)}
-                    iconOnly
-                  />
-                </div>
-              </div>
+                </MasjidHeadTrigger>
+              </MasjidHead>
               {shown.times === "daily" ? (
                 <DailyGrid daily={schedule.daily} />
               ) : (
