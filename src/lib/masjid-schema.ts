@@ -88,6 +88,12 @@ function periodsOverlap(periods: { from: string; to: string }[] | undefined) {
   return sorted.some((period, i) => i > 0 && period.from <= sorted[i - 1].to);
 }
 
+const venue = z.strictObject({
+  name: text,
+  address: text,
+  mapsPlaceId: placeId,
+});
+
 const jumuah = z.strictObject({
   times: z
     .array(clock)
@@ -105,9 +111,7 @@ const jumuah = z.strictObject({
   /** What the source says `times` are; leave out when it does not say */
   timeIs: z.enum(["khutbah", "start", "iqama"]).optional(),
   /** Where Jumu‘ah is held, when that is not the masjid's own address */
-  venue: z
-    .strictObject({ name: text, address: text, mapsPlaceId: placeId })
-    .optional(),
+  venue: venue.optional(),
   ...confirmed,
 });
 
@@ -115,6 +119,44 @@ const iqamaPeriod = periodLimits(
   iqamaObject.extend(periodShape).refine(iqamaInOrder, IQAMA_ORDER),
 );
 const jumuahPeriod = periodLimits(jumuah.extend(periodShape));
+
+const eidPrayer = z
+  .strictObject({
+    eid: z.enum(["fitr", "adha"]),
+    /** The day of the prayer (America/New_York); listed from 14 days before it */
+    date,
+    times: z
+      .array(clock)
+      .min(1)
+      .refine(
+        (times) =>
+          times.every(
+            (t, k) => k === 0 || toMinutes(t) > toMinutes(times[k - 1]),
+          ),
+        "Eid times must be in order",
+      ),
+    /** Where the prayer is held, when that is not the masjid's own address */
+    venue: venue.optional(),
+    ...confirmed,
+  })
+  .refine(
+    (e) => e.date <= addDays(e.checked, PERIOD_DAYS),
+    `Eid is more than ${PERIOD_DAYS} days after it was checked`,
+  );
+
+const ramadanNights = periodLimits(
+  z
+    .strictObject({
+      ...periodShape,
+      taraweeh: clock.optional(),
+      qiyam: clock.optional(),
+      ...confirmed,
+    })
+    .refine(
+      (r) => r.taraweeh || r.qiyam,
+      "Ramadan nights need taraweeh or qiyam",
+    ),
+);
 
 const whatsapp = z.strictObject({
   url: z.url({
@@ -162,6 +204,17 @@ export const masjidSchema = z
     iqamaPeriods: z.array(iqamaPeriod).min(1).optional(),
     /** Dated Jumu‘ah schedules. The period covering today replaces `jumuah`. */
     jumuahPeriods: z.array(jumuahPeriod).min(1).optional(),
+    /** Eid prayers, each on its own date */
+    eid: z
+      .array(eidPrayer)
+      .min(1)
+      .refine(
+        (eids) => new Set(eids.map((e) => e.date)).size === eids.length,
+        "Two Eid prayers cannot share a date",
+      )
+      .optional(),
+    /** Ramadan night prayers for each dated period; `to` is the last night */
+    ramadan: z.array(ramadanNights).min(1).optional(),
   })
   .refine((m) => !m.arabicName || m.nameSource, {
     message: "arabicName needs nameSource, the masjid's own page that shows it",
@@ -171,10 +224,17 @@ export const masjidSchema = z
     message: "A coming-soon masjid has no prayer times yet",
     path: ["comingSoon"],
   })
-  .refine((m) => !(m.comingSoon && (m.iqamaPeriods || m.jumuahPeriods)), {
-    message: "A coming-soon masjid has no prayer times yet",
-    path: ["comingSoon"],
-  })
+  .refine(
+    (m) =>
+      !(
+        m.comingSoon &&
+        (m.iqamaPeriods || m.jumuahPeriods || m.eid || m.ramadan)
+      ),
+    {
+      message: "A coming-soon masjid has no prayer times yet",
+      path: ["comingSoon"],
+    },
+  )
   .refine((m) => !(m.jumuahOnly && m.iqama), {
     message: "A Jumu‘ah-only masjid has no daily iqama times",
     path: ["iqama"],
@@ -190,6 +250,10 @@ export const masjidSchema = z
   .refine((m) => !periodsOverlap(m.jumuahPeriods), {
     message: "Jumu‘ah periods overlap",
     path: ["jumuahPeriods"],
+  })
+  .refine((m) => !periodsOverlap(m.ramadan), {
+    message: "Ramadan periods overlap",
+    path: ["ramadan"],
   })
   .refine((m) => !m.location || m.location.address === m.address, {
     message:

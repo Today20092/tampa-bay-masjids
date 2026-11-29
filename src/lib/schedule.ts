@@ -1,5 +1,6 @@
 import { isFresh } from "./freshness";
 import type { Masjid } from "./masjid-schema";
+import { specialPrayersFor, type SpecialPrayers } from "./special-prayers";
 import { addDays, minutesOn, type Now } from "./time";
 
 export const PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as const;
@@ -33,6 +34,8 @@ export interface Schedule {
   daily: { time: string | null; state: State }[];
   jumuahStates: State[];
   next: Next;
+  /** Eid and Ramadan entries listed today; they do not depend on the standing times. */
+  special: SpecialPrayers;
 }
 
 type Span = { from: string; to: string };
@@ -71,7 +74,9 @@ export function jumuahTimeKind(
 
 /** `now` is null until the browser knows the date, so nothing can be shown as current. */
 export function scheduleFor(masjid: Masjid, now: Now | null): Schedule {
-  if (!now) return { daily: [], jumuahStates: [], next: { kind: "none" } };
+  const special = specialPrayersFor(masjid, now);
+  if (!now)
+    return { daily: [], jumuahStates: [], next: { kind: "none" }, special };
 
   const tomorrow = addDays(now.date, 1);
   const dailyPick = select(masjid.iqamaPeriods, masjid.iqama, now.date);
@@ -141,5 +146,6 @@ export function scheduleFor(masjid: Masjid, now: Now | null): Schedule {
     daily,
     jumuahStates,
     next,
+    special,
   };
 }

@@ -92,3 +92,14 @@ const shortDate = new Intl.DateTimeFormat("en-US", {
 
 /** "2026-11-04" → "Nov 4" */
 export const formatDate = (date: string) => shortDate.format(utc(date));
+
+const weekdayDate = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  weekday: "long",
+  month: "short",
+  day: "numeric",
+});
+
+/** "2027-03-10" → "Wednesday, Mar 10" */
+export const formatWeekdayDate = (date: string) =>
+  weekdayDate.format(utc(date));

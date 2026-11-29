@@ -19,6 +19,7 @@ import {
   SourceAndActions,
 } from "./MasjidDetail";
 import { MasjidMark } from "./MasjidMark";
+import { SpecialTimes } from "./SpecialTimes";
 import { Check, DailyGrid } from "./Times";
 
 export function PinnedCard({
@@ -107,6 +108,7 @@ export function PinnedCard({
             <Check masjid={masjid} />
           </p>
         )}
+        <SpecialTimes special={schedule.special} />
         {marker && <p className="text-xs text-attention">{marker}</p>}
         <CollapsibleContent>
           <div className="mt-1 flex flex-col gap-2 border-t pt-2">
