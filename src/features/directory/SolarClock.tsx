@@ -19,6 +19,7 @@ import {
 import { solarDay, TAMPA_SKY } from "@/lib/solar-day";
 import { formatDate } from "@/lib/time";
 import { SkyChart, useSkyMotion } from "./SkyChart";
+import type { useNearest } from "./useNearest";
 
 const eventIcons = {
   fajr: SunriseIcon,
@@ -36,12 +37,27 @@ const listLabels: Partial<Record<keyof typeof eventIcons, string>> = {
   lastThird: "Last third begins",
 };
 
-export function SolarClock() {
+export function SolarClock({
+  location,
+}: {
+  /** Shared with the list, so one grant serves both. */
+  location: ReturnType<typeof useNearest>;
+}) {
   const [instant, setInstant] = useState<Date | null>(null);
-  const [place, setPlace] = useState(TAMPA_SKY);
-  const [locationState, setLocationState] = useState<
-    "idle" | "loading" | "error" | "local"
-  >("idle");
+  const [useTampa, setUseTampa] = useState(false);
+  const { here, finding } = location;
+  const local = !useTampa && here !== null;
+  const place = useMemo(
+    () =>
+      !useTampa && here
+        ? {
+            latitude: here.lat,
+            longitude: here.lng,
+            zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          }
+        : TAMPA_SKY,
+    [useTampa, here],
+  );
   const data = useMemo(
     () => instant && solarDay(instant, place),
     [instant, place],
@@ -85,29 +101,10 @@ export function SolarClock() {
     };
   }, []);
 
-  function useLocation() {
-    if (locationState === "local") {
-      setPlace(TAMPA_SKY);
-      setLocationState("idle");
-      return;
-    }
-    if (!navigator.geolocation) {
-      setLocationState("error");
-      return;
-    }
-    setLocationState("loading");
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setPlace({
-          latitude: coords.latitude,
-          longitude: coords.longitude,
-          zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        });
-        setLocationState("local");
-      },
-      () => setLocationState("error"),
-      { timeout: 10_000, maximumAge: 60_000 },
-    );
+  function switchPlace() {
+    if (local) return setUseTampa(true);
+    setUseTampa(false);
+    if (!here) location.locate();
   }
 
   return (
@@ -138,8 +135,7 @@ export function SolarClock() {
                   : "Next prayer start unavailable"}
             </span>
             <span className="block text-xs text-sky-muted">
-              {started}Calculated for{" "}
-              {locationState === "local" ? "your location" : "Tampa"}
+              {started}Calculated for {local ? "your location" : "Tampa"}
             </span>
           </span>
           <ChevronDownIcon
@@ -153,19 +149,17 @@ export function SolarClock() {
         <div className="mt-1 border-t border-sky-muted/25 px-2 pt-2 pb-2 sm:px-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-sky-muted">
-              {locationState === "local"
-                ? "Your location · device time zone"
-                : "Tampa, Florida"}
+              {local ? "Your location · device time zone" : "Tampa, Florida"}
               {data && ` · ${formatDate(data.date)}`}
             </p>
             <Button
               variant="ghost"
               size="touch"
-              onClick={useLocation}
-              disabled={locationState === "loading"}
+              onClick={switchPlace}
+              disabled={finding}
               className="text-sky-foreground hover:bg-sky-foreground/10 hover:text-sky-foreground"
             >
-              {locationState === "loading" ? (
+              {finding ? (
                 // The button's own label says what is happening.
                 <Spinner
                   role={undefined}
@@ -176,15 +170,12 @@ export function SolarClock() {
               ) : (
                 <LocateFixedIcon aria-hidden="true" />
               )}
-              {locationState === "local"
-                ? "Use Tampa"
-                : locationState === "loading"
-                  ? "Locating…"
-                  : "Use my location"}
+              {local ? "Use Tampa" : finding ? "Locating…" : "Use my location"}
             </Button>
           </div>
-          {locationState === "error" && (
-            <p role="status" className="text-xs text-sky-muted">
+          {location.failed && (
+            // The list's status line speaks the failure.
+            <p className="text-xs text-sky-muted">
               Location unavailable. Showing Tampa.
             </p>
           )}

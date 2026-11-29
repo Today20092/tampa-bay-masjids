@@ -189,7 +189,7 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
         </section>
       )}
 
-      <SolarClock />
+      <SolarClock location={nearest} />
 
       <AreaMap
         rows={all}
@@ -277,6 +277,7 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
               <Button
                 variant="outline"
                 size="touch"
+                data-key="nearest"
                 aria-pressed={nearest.on}
                 className="font-semibold aria-pressed:border-primary aria-pressed:bg-muted aria-pressed:text-primary aria-pressed:shadow-pressed forced-colors:aria-pressed:border-4"
                 onClick={nearest.toggle}
@@ -295,17 +296,30 @@ export default function Directory({ masjids }: { masjids: Masjid[] }) {
                 Nearest
               </Button>
             </div>
-            {/* Only a failure is shown: the button and the miles show the rest. */}
-            <p
-              role="status"
+            {/* Only a failure or an old position is shown: the button and the miles show the rest. */}
+            <div
               className={
-                nearest.failed
-                  ? "pt-2 text-xs text-muted-foreground"
+                nearest.failed || nearest.old
+                  ? "flex flex-wrap items-center gap-x-2 pt-2 text-xs text-muted-foreground"
                   : "sr-only"
               }
             >
-              {nearest.message}
-            </p>
+              <p role="status">{nearest.message}</p>
+              {nearest.old && (
+                <Button
+                  variant="link"
+                  size="touch"
+                  className="text-xs sm:text-xs"
+                  onClick={() => {
+                    // This button goes away, so focus moves to Nearest.
+                    focusKey.current = "nearest";
+                    nearest.locate();
+                  }}
+                >
+                  Update location
+                </Button>
+              )}
+            </div>
           </div>
           {rows.length ? (
             <MasjidTable
