@@ -583,26 +583,3 @@
   box-shadow: none;
   outline: none;
 }
-
-/* Paper is black on white in either theme. The header row repeats on each page and a row
-   never splits across one. */
-@media print {
-  @page {
-    size: portrait;
-    margin: 0.5in;
-  }
-  *,
-  *::before,
-  *::after {
-    background: #fff !important;
-    color: #000 !important;
-    border-color: #000 !important;
-    box-shadow: none !important;
-  }
-  thead {
-    display: table-header-group;
-  }
-  tr {
-    break-inside: avoid;
-  }
-}

@@ -24,11 +24,6 @@ export const CHANGES: Change[] = [
   {
     date: "2026-11-29",
     kind: "new",
-    text: "Print the times table, with the date each masjid’s times were checked.",
-  },
-  {
-    date: "2026-11-29",
-    kind: "new",
     text: "A masjid can show a short note, such as which prayers it holds. ISRA is the first.",
   },
   {

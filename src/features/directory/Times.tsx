@@ -97,7 +97,6 @@ export function JumuahTimes({
             variant={states[k] === "next" ? "default" : "muted"}
             className={cn(
               states[k] === "past" ? "font-normal text-past" : "font-bold",
-              "print:font-semibold", // paper shows no next or past emphasis
             )}
           >
             {formatTime(time)}

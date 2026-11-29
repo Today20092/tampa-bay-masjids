@@ -60,5 +60,4 @@ The combined mockup (`prototype/home-combined.html`) is approved for a local bui
 - **Eid and Ramadan (2026-11-29):** a masjid's confirmed Eid prayer shows from 14 days before it through the day, and taraweeh or qiyam only during their dates. With nothing current, the site shows nothing about them.
 - **Upcoming change (2026-11-29):** when a dated period starting within seven days differs from today's confirmed times, the card, row and masjid page say so.
 - **Masjid pages (2026-11-29):** `/masjids/<id>/` shows one masjid for search engines and links, with times worked out in the browser; `/sitemap.xml` lists the pages. Share links stay `/#<id>`.
-- **Print (2026-11-29):** printing the home page gives the chosen table for every masjid, black on white, with each check date and the last date to trust it.
 - No commit, GitHub repository or deployment until the owner has seen the local site.
