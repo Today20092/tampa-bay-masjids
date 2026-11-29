@@ -14,6 +14,11 @@ export const CHANGES: Change[] = [
   {
     date: "2026-11-29",
     kind: "improved",
+    text: "Directions stands out: Pin, Website, Full page and Share are now quieter, so they no longer compete with it.",
+  },
+  {
+    date: "2026-11-29",
+    kind: "improved",
     text: "Calmer colors: green marks the next prayer, your selection and links.",
   },
   {

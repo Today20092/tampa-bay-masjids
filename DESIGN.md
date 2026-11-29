@@ -258,8 +258,8 @@ Three levels, set as tokens in [global.css](src/styles/global.css) with their ow
 | Level | Utility | Used by |
 | --- | --- | --- |
 | Soft lift | `shadow-lift` | Pinned card, sun panel, masjid list and table, map popup, footer community box, no-JavaScript cards |
-| Button lift | `shadow-button` (filled), `shadow-button-outline` (outline), `shadow-brand-action` (footer Join) | Pressable filled and outline buttons: pinned Directions, Unpin, narrow-row Directions and Pin, Search, Show map, Nearest, Share, header and footer Join |
-| Flat | none | Time tiles, next-time pill, tabs, table row actions |
+| Button lift | `shadow-button` (filled), `shadow-button-outline` (outline), `shadow-brand-action` (footer Join) | Pressable filled and outline buttons: pinned Directions, narrow-row Directions, WhatsApp, Search, Show map, Nearest, Share this page, header and footer Join |
+| Flat | none | Time tiles, next-time pill, tabs, table row actions, quiet actions |
 
 A raised button sinks 1px and takes `shadow-pressed` while pressed; a switched-on Nearest stays sunk. Keyboard focus keeps the lift and adds the outline. Surfaces keep a border, so they still separate in high contrast mode, where shadows disappear.
 
@@ -306,15 +306,20 @@ with `--diff` before overwriting one, so those adjustments are not lost.
 
 - Use links for destinations, including email and in-page navigation, and buttons for commands
   that change state. Keep the same label for the same action across the directory.
-- Give the primary next step in a group a filled treatment, and use outlined controls for peer
-  actions. A link may use either treatment while retaining link semantics.
+- Match weight to value. The primary next step in a group is filled, a useful next step is
+  outlined, and an occasional action is quiet (the ghost variant: icon and label or icon alone, no
+  border or lift, `muted-foreground` at regular weight). A link may use any of these while
+  retaining link semantics.
 - Use underlined text links for supporting sources, jump links, and reporting a wrong time. Keep
   them recognizable before hover, keyboard accessible, and large enough to use on touch screens.
 - Keep Directions prominent on pinned cards and quiet in the comparison list, where a filled
   control in every row would compete with the times. Table-row Directions and Pin are
-  `muted-foreground` at regular weight, with icons and 44px targets. Narrow-row Directions and Pin
-  and the pinned card's Unpin are 44px outline buttons showing a `primary` icon; pinned Directions
-  is the same square, filled. All four keep their names for screen readers.
+  `muted-foreground` at regular weight, with icons and 44px targets. Narrow-row Directions is a
+  44px outline button with a `muted-foreground` icon; pinned Directions is the same square, filled.
+  Narrow-row Pin and the pinned card's Unpin are quiet icons of the same size. All keep their names
+  for screen readers.
+- In an opened row or card, WhatsApp is outlined on its own line; Website, Full page and Share are
+  quiet, in one row that wraps when it must.
 - Outline buttons use the card fill, the soft `border` line and the outline lift. The no-JavaScript list uses text links for
   its destinations so the fallback remains simple and readable.
 

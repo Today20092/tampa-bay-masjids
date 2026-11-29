@@ -16,10 +16,12 @@ export function ShareButton({
   shared = PAGE,
   className,
   children = "Share this page",
+  variant = "outline",
 }: {
   shared?: typeof PAGE | { title: string; text: string; url: string };
   className?: string;
   children?: ReactNode;
+  variant?: "outline" | "ghost";
 }) {
   const [status, setStatus] = useState<"copied" | "failed" | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -48,13 +50,21 @@ export function ShareButton({
   return (
     <div className="flex flex-col items-start">
       <Button
-        variant="outline"
+        variant={variant}
         size="touch"
         className={cn("font-semibold", className)}
         onClick={() => void share()}
       >
-        {/* Both labels share one cell, so the button keeps its width. */}
-        <span className="grid justify-items-center">
+        {/* Both labels share one cell, so the button keeps its width. With no
+            box, the spare width goes after the label, keeping the row even. */}
+        <span
+          className={cn(
+            "grid",
+            variant === "ghost"
+              ? "justify-items-start"
+              : "justify-items-center",
+          )}
+        >
           <span
             className={cn(
               "col-start-1 row-start-1 flex items-center gap-1.5",
