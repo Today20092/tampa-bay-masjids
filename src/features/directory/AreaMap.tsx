@@ -31,7 +31,7 @@ class MapError extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
   render() {
     return this.state.failed ? (
-      <Alert variant="warning">
+      <Alert variant="warning" role="alert">
         Map unavailable. Use the directory above for directions.
       </Alert>
     ) : (

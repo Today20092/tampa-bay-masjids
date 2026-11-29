@@ -34,7 +34,6 @@ export function Alert({
     <div
       className={cn(alertVariants({ variant }), className)}
       data-slot="alert"
-      role="alert"
       {...props}
     />
   );
