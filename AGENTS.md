@@ -81,7 +81,9 @@ Each record requires `order`, `name`, and `address`; do not infer a city or ZIP.
 site. `jumuahOnly: true` cannot include `iqama` or `iqamaPeriods`. `comingSoon: true` (a masjid that has not started formal prayers) cannot include any times or periods. `jumuah.venue` (`name`, `address`, and an optional owner-confirmed `mapsPlaceId`) is for Jumu‘ah held away from the masjid's address; Directions goes there wherever those times are shown. `jumuah.timeIs` (`khutbah`, `start` or `iqama`) is what the source calls the listed times; omit it when the source does not say. Times use 24-hour Tampa wall-clock text, except
 Maghrib may use the masjid's stated sunset wording. `location` (`address`, `lng`, `lat`) is the map point;
 it must be a US Census Geocoder match of the exact `address`, so geocode again whenever the address
-changes. `logo` names a file in `public/masjid-logos/` without `.png`. Check `src/lib/masjid-schema.ts`
+changes. `logo` names a file in `public/masjid-logos/` without `.png`. `note` is an optional
+fact of up to 140 characters from the masjid's own channel (such as which prayers are in
+congregation); never put prayer times in it. Check `src/lib/masjid-schema.ts`
 before changing the record shape.
 
 ### Reading masjid WhatsApp groups (OpenWA)
