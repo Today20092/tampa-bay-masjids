@@ -1,4 +1,5 @@
 import {
+  BookOpenIcon,
   GlobeIcon,
   NavigationIcon,
   MessageCircleIcon,
@@ -9,7 +10,7 @@ import { Fragment } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { SITE } from "@/data/site";
 import { formatMiles } from "@/lib/distance";
-import { directionsUrl, masjidUrl, reportUrl } from "@/lib/links";
+import { directionsUrl, masjidPath, masjidUrl, reportUrl } from "@/lib/links";
 import type { Masjid } from "@/lib/masjid-schema";
 import type { Schedule } from "@/lib/schedule";
 import { shownFor, type View } from "@/lib/shown";
@@ -175,7 +176,7 @@ export function OtherSchedule({
 }
 
 /** Where the shown times came from, when they were checked, and how to dispute them. */
-function TimesFootnote({
+export function TimesFootnote({
   masjid,
   schedule,
 }: {
@@ -308,6 +309,18 @@ function ExternalLinks({ masjid }: { masjid: Masjid }) {
           </span>
         </a>
       ))}
+      <a
+        className={cn(
+          buttonVariants({ variant: "outline", size: "touch" }),
+          "font-semibold",
+        )}
+        href={masjidPath(masjid)}
+      >
+        <BookOpenIcon aria-hidden="true" />
+        <span>
+          Full page<span className="sr-only"> for {masjid.name}</span>
+        </span>
+      </a>
       <ShareButton
         shared={{
           title: `${masjid.name} · ${SITE.name}`,

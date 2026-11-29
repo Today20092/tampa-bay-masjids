@@ -13,7 +13,6 @@ import type { Masjid } from "@/lib/masjid-schema";
 import { byDistance } from "@/lib/distance";
 import { readPins, writePins } from "@/lib/pins";
 import { scheduleFor } from "@/lib/schedule";
-import { nowInTampa, type Now } from "@/lib/time";
 import {
   closeSearch,
   FIRST_VISIT,
@@ -34,28 +33,7 @@ import { PinnedCard } from "./PinnedCard";
 import { ShareButton } from "./ShareButton";
 import { checkedRange, shownFor, type View } from "@/lib/shown";
 import { useNearest } from "./useNearest";
-
-/** Current Tampa time, updated while the page stays open; null during the static render. */
-function useNow() {
-  const [now, setNow] = useState<Now | null>(null);
-  useEffect(() => {
-    const tick = () => {
-      const next = nowInTampa();
-      setNow((last) =>
-        last?.date === next.date && last.minutes === next.minutes ? last : next,
-      );
-    };
-    tick();
-    const timer = setInterval(tick, 5_000);
-    // A phone waking from sleep should not wait for the next interval.
-    document.addEventListener("visibilitychange", tick);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", tick);
-    };
-  }, []);
-  return now;
-}
+import { useNow } from "./useNow";
 
 /** The list and the table both render a row; only one of them is on screen. */
 function visibleTarget(key: string) {
