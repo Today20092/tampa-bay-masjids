@@ -2,46 +2,52 @@
 name: Tampa Bay Masjids
 description: A phone-first masjid timetable that shows only confirmed times
 colors:
-  primary: "#1f3461"
-  primary-foreground: "#fdf9ef"
-  gold: "#e9d6a2"
-  gold-foreground: "#182923"
-  background: "#f4eee0"
-  card: "#fdf9ef"
-  card-foreground: "#1c1d24"
-  popover: "#fdf9ef"
-  popover-foreground: "#1c1d24"
-  foreground: "#1c1d24"
-  secondary: "#ece4d0"
-  secondary-foreground: "#1c1d24"
-  accent: "#ece4d0"
-  accent-foreground: "#1c1d24"
-  muted: "#ece4d0"
-  muted-foreground: "#5d5a55"
-  past: "#605d57"
-  attention: "#8f3a14"
-  border: "#ddd3bc"
-  row: "#e6ddc8"
-  input: "#7d7360"
-  ring: "#895019"
-  detail: "#f7f1e3"
+  background: "#fbfaf9"
+  foreground: "#23211e"
+  card: "#ffffff"
+  card-foreground: "#23211e"
+  popover: "#ffffff"
+  popover-foreground: "#23211e"
+  primary: "#176248"
+  primary-foreground: "#ffffff"
+  secondary: "#f3f1ee"
+  secondary-foreground: "#23211e"
+  muted: "#f3f1ee"
+  muted-foreground: "#55504a"
+  accent: "#e6f0eb"
+  accent-foreground: "#23211e"
+  subtle-foreground: "#6b665f"
   destructive: "#a52a1a"
-  friday: "#17604a"
-  brand: "#1f3461"
-  brand-foreground: "#fdf9ef"
-  brand-action: "#fdf9ef"
-  brand-action-foreground: "#1f3461"
-  facebook: "#0866ff"
-  sky: "#192d47"
+  destructive-foreground: "#a52a1a"
+  border: "#e8e5e0"
+  input: "#8c867d"
+  ring: "#176248"
+  success: "#176248"
+  success-foreground: "#176248"
+  info: "#1f4f8f"
+  info-foreground: "#1f4f8f"
+  warning: "#8f3a14"
+  warning-foreground: "#8f3a14"
+  sky: "#143c33"
   sky-foreground: "#ffffff"
   sky-sun: "#ffd88d"
-  sky-muted: "#d5e0ee"
-  sky-night: "#0f1830"
+  sky-muted: "#cfe0da"
+  sky-night: "#0c1714"
   night-line: "#aebdf0"
   night-past: "#dbe3ff"
   night-third: "#d9c4ff"
   moon: "#f3ecd2"
   dusk: "#ff9a5c"
+  brand: "#143c33"
+  brand-foreground: "#fbfaf9"
+  brand-action: "#ffffff"
+  brand-action-foreground: "#143c33"
+  logo-tile: "transparent"
+  facebook: "#0866ff"
+  facebook-foreground: "#ffffff"
+  sun-core: "#ffdf87"
+  sun-ring: "#ffbb5d"
+  sun-ray: "#e89140"
 typography:
   title:
     fontFamily: "Source Serif 4 Variable, Georgia, serif"
@@ -101,7 +107,7 @@ The directory palette and controls are defined in `src/styles/global.css` and th
 
 **Creative North Star: "The masjid notice board" (inferred)**
 
-A phone-first timetable with a wider comparison layout on desktop. Night-blue ink on paper (lamp gold on night in dark mode) carries identity, the next time and the Facebook group link; rust (coral in dark) marks anything the visitor should verify. Everything else is
+A phone-first timetable with a wider comparison layout on desktop. Warm neutrals carry the page; one green accent marks the next time, the selected item, links and actions; a warning colour marks anything the visitor should verify. Everything else is
 quiet so every masjid and five times can be compared at a glance. The site follows the phone's light or dark setting unless the visitor picks Light or Dark in the footer.
 
 **Key Characteristics:**
@@ -126,81 +132,90 @@ quiet so every masjid and five times can be compared at a glance. The site follo
 
 ## Colors
 
-Light is paper and night-blue ink; dark is night and lamp gold.
-[global.css](src/styles/global.css) writes each raw colour once as a named primitive (`--paper-*`,
-`--ink-*`, `--night-*`, `--lamp-*` and so on) and points the semantic tokens at them with
-`var()`. Primitives are not Tailwind utilities: components use the semantic tokens only.
+Warm neutrals and one green accent, taken from the logo, in both themes.
+[global.css](src/styles/global.css) writes each raw colour once as a named primitive (`--stone-*`
+for light neutrals, `--charcoal-*` for dark, `--green-*` and so on) and points the semantic tokens
+at them with `var()`. Primitives are not Tailwind utilities: components use the semantic tokens only.
 
-### Primary
+### The four rules
 
-- **Primary** (`primary`): the next time, the main filled action, text links, the site name in the header and selected controls. Night-blue ink in light, lamp gold in dark.
-- **Brand fill** (`brand`, `brand-foreground`): the large community footer box and the map markers. Navy in light, ink blue in dark.
-- **Footer action** (`brand-action`, `brand-action-foreground`): the Join button on the brand fill. Paper in light, lamp gold in dark.
-- **Facebook** (`facebook`, `facebook-foreground`): Facebook's logo only, never other text or controls.
-- **Logo tile** (`logo-tile`): a small tile behind each masjid logo. Transparent in light mode; white in dark mode so dark lettering stays readable. Dark mode also dims the logos to 84% brightness.
+| Colour | What it tells the visitor |
+| --- | --- |
+| Neutrals | Page, cards, text and lines: most of the screen |
+| One accent (`primary`) | The next prayer, the selected item, links and the main action |
+| Status | Success, information, warning or error only |
+| Sun | The sun chart only |
 
-### Dark theme
+Colour that tells the visitor nothing is neutral. The site name, Arabic names and the quiet row
+icons (Directions, Pin) are not green.
 
-Set in the `@variant dark` block of [global.css](src/styles/global.css). Gold, sun, night-sky and sky text tokens keep their light values.
+### Neutrals
 
-| Token | Light | Dark |
-| --- | --- | --- |
-| `background` | `#f4eee0` | `#0b0f17` |
-| `foreground` | `#1c1d24` | `#f2efe8` |
-| `card` / `popover` | `#fdf9ef` | `#141a26` |
-| `primary` | `#1f3461` | `#e8c766` |
-| `primary-foreground` | `#fdf9ef` | `#1a1405` |
-| `muted` / `secondary` | `#ece4d0` | `#202839` |
-| `accent` | `#ece4d0` | `#273044` |
-| `muted-foreground` | `#5d5a55` | `#9ea8bc` |
-| `border` / `row` / `detail` | `#ddd3bc` / `#e6ddc8` / `#f7f1e3` | `#273044` / `#222a3b` / `#182030` |
-| `input` | `#7d7360` | `#6b758b` |
-| `ring` | `#895019` | `#9cc2ff` |
-| `destructive` | `#a52a1a` | `#ff9a8a` |
-| `attention` | `#8f3a14` | `#ff9f80` |
-| `past` | `#605d57` | `#929cb1` |
-| `friday` | `#17604a` | `#e8c766` |
-| `brand` / `brand-foreground` | `#1f3461` / `#fdf9ef` | `#18264a` / `#f2efe8` |
-| `brand-action` / `brand-action-foreground` | `#fdf9ef` / `#1f3461` | `#e8c766` / `#1a1405` |
-| `sky` | `#192d47` | `#18264a` |
+- **Three surfaces:** page (`background`), card (`card`, `popover`) and inset (`muted`: time tiles
+  and table heads). An opened row sits on `background` inside its card.
+- **Three text strengths:** main (`foreground`), secondary (`muted-foreground`) and faded
+  (`subtle-foreground`, for passed times). All three reach 4.5:1 on all three surfaces.
+- **Lines:** `border` is the soft outline of surfaces, rows and outline buttons; `input` is the 3:1
+  line around text fields and selects.
 
-Rules for dark mode: feature code uses tokens only, never `dark:` classes or `.dark` selectors; add a dark value to every token that the dark block changes; keep every pair in `src/lib/colors.test.ts` passing in both themes.
+### Accent
 
-### Page texture
+- **Green** (`primary`): the next time, filled buttons, text links, selected tabs (Daily and
+  Jumu‘ah alike), map markers and the next-prayer line.
+- **Tint** (`accent`): the highlighted option and selected text.
+- **Focus** (`ring`): 3px outline, 2px offset. On the brand and sun fills the outline uses their
+  own text colours.
 
-- **Paper grain** (light only): a faint noise on the page background. Cards, tiles and times sit on solid fills.
-- High contrast mode removes it.
+### Brand and sun
 
-### Sun
+- **Brand fill** (`brand`, `brand-foreground`): the community footer box. Its Join button uses
+  `brand-action`.
+- **Facebook** (`facebook`, `facebook-foreground`): Facebook's logo only.
+- **Logo tile** (`logo-tile`): a small tile behind each masjid logo. Transparent in light mode;
+  white in dark mode so dark lettering stays readable. Dark mode also dims logos to 84% brightness.
+- **Sun chart** (`sky*`, `sun-*`, `sky-night`, `night-*`, `moon`, `dusk`): the sun panel and nothing
+  else. By night it uses a deeper sky.
 
-- **Sun** (`sun-core`, `sun-ring`, `sun-ray`): the sun glyph on the sun chart. Same values in both themes.
-- **Night** (`sky-night`, `night-line`, `night-past`, `night-third`, `moon`, `dusk`): the sun panel from Maghrib to Fajr: deeper sky, the night arc ahead and travelled, the last third, the crescent and the orange glow during the flip. Same values in both themes.
+### Status
 
-### Secondary
-
-- **Lamp gold** (`gold`): text selection and the focus outline on the brand fill.
-
-### Neutral
-
-- **Paper or night** (`background`), **card**, **ink** (`foreground`).
-- **Muted fills** (`muted`, `detail`): table head, time tiles, opened row.
-- **Muted ink** (`muted-foreground`, `past`): secondary lines, quiet row actions and passed times.
-- **Lines** (`border`, `row`, `input`): `border` is the soft outline of surfaces and outline buttons; `input` is the 3:1 line around text fields and selects.
-
-### Signals
-
-- **Rust, coral in dark** (`attention`): "Check with the masjid" and "Checked Nov 15" markers. Coral keeps them apart from gold.
-- **Jumu‘ah** (`friday`): the selected Jumu‘ah schedule. Green in light, so it differs from the navy Daily tab; lamp gold in dark.
-- **Night blue and sunlight** (`sky`, `sky-foreground`, `sky-sun`, `sky-muted`): the sun panel and its text.
-- **Focus** (`ring`): 3px outline, 2px offset. Copper in light, blue in dark.
-- **Change labels** (`success`, `info`, `warning`): New, Improved and Fixed on the What's new page; Masjid uses `secondary`. Each label has its word, so colour is never the only cue.
-- `destructive` is unused by pages.
+"Check with the masjid" and "Checked Nov 15" markers are warnings (`warning-foreground`). The
+What's new labels use `success`, `info` and `warning`, and each has its word, so colour is never
+the only cue.
 
 **Status contract** (`success`, `info`, `warning`, `destructive`, the same convention as shadcn/ui and Cnippet UI):
 - `x` is the solid status colour. Use it for a fill, a strip or an icon. It also appears faintly as a background, as `bg-x/8`, and as a border, as `border-x/32`.
-- `x-foreground` is the text colour. Use it on the faint `bg-x/8` tint or directly on `background` or `card`. Never draw `x-foreground` on a solid `x` fill, because the two are the same colour.
-- Light: `success` and its foreground `green-800`; `info` `ink-blue-700`; `warning` `rust-700`; `destructive` `red-700`. Dark: `success` `green-300`; `info` `blue-300`; `warning` `coral-400`; `destructive` `coral-300`.
-- Feature code uses one tint strength in both themes (`bg-x/8 text-x-foreground`), with no `dark:` utilities. `src/lib/colors.test.ts` checks every foreground at 4%, 8% and 16% over `background` and `card`, in both themes, at 4.5:1.
+- `x-foreground` is the text colour. Use it on the faint tint or directly on `background` or `card`. Never draw `x-foreground` on a solid `x` fill, because the two are the same colour.
+- Use the `Badge` and `Alert` status variants rather than repeating tint classes. `src/lib/colors.test.ts` checks every foreground at 4%, 8% and 16% over `background` and `card`, in both themes, at 4.5:1.
+
+### Dark theme
+
+Set in the `@variant dark` block of [global.css](src/styles/global.css). Sun, night and sky text
+tokens keep their light values.
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| `background` | `#fbfaf9` | `#111110` |
+| `card` | `#ffffff` | `#191918` |
+| `popover` | `#ffffff` | `#20201e` |
+| `muted` / `secondary` | `#f3f1ee` / `#f3f1ee` | `#242422` / `#242422` |
+| `border` | `#e8e5e0` | `#2c2c29` |
+| `input` | `#8c867d` | `#6f6e68` |
+| `foreground` | `#23211e` | `#eeeeec` |
+| `muted-foreground` | `#55504a` | `#b4b3ad` |
+| `subtle-foreground` | `#6b665f` | `#94938d` |
+| `primary` | `#176248` | `#55c79d` |
+| `primary-foreground` | `#ffffff` | `#06150f` |
+| `accent` | `#e6f0eb` | `#17332b` |
+| `ring` | `#176248` | `#55c79d` |
+| `success` | `#176248` | `#8fd9b0` |
+| `info` | `#1f4f8f` | `#9cc2ff` |
+| `warning` | `#8f3a14` | `#ff9f80` |
+| `destructive` | `#a52a1a` | `#ff9a8a` |
+| `brand` / `brand-foreground` | `#143c33` / `#fbfaf9` | `#152621` / `#eeeeec` |
+| `brand-action` / `brand-action-foreground` | `#ffffff` / `#143c33` | `#55c79d` / `#06150f` |
+| `sky` | `#143c33` | `#152621` |
+
+Rules for dark mode: feature code uses tokens only, never `dark:` classes or `.dark` selectors; add a dark value to every token that the dark block changes; keep every pair in `src/lib/colors.test.ts` passing in both themes.
 
 ### Named Rules
 
@@ -269,7 +284,7 @@ with `--diff` before overwriting one, so those adjustments are not lost.
 - **Text link**: underlined, `primary`, from `textLinkVariants` in `src/components/ui/text-link.ts`
   (`size="touch"` for a 44px line of its own).
 - **ToggleGroup** `variant="underline"` `size="touch"`: tabs with a 2px line under the chosen one.
-  When selected, Daily uses `primary` and Jumu‘ah sets `friday` on its own item. The footer Theme
+  When selected, both use `primary`. The footer Theme
   switch (Auto, Light, Dark) uses the same `primary` underline. Auto saves nothing.
 - **InputGroup** `size="lg"`: search, with its icon inside the field, 52px tall with 16px text. The
   directory's search and the style guide's sample both use it. Close search stays a separate
@@ -308,11 +323,9 @@ with `--diff` before overwriting one, so those adjustments are not lost.
 - Do use the tokens; add a token before adding a colour.
 - Do keep every control at 44px and every text at 0.8125rem or larger.
 - Do show "Check with the masjid" wherever a confirmed, fresh time is missing.
-- Do use lamp gold through the semantic tokens: in dark mode it is `primary`, so it colours links,
-  headings, selected controls and filled buttons.
-- Don't use the `gold` token for text or controls; it is only for text selection and focus on the brand fill.
+- Do use `primary` only for the next time, the selected item, links and actions.
+- Don't colour a name, heading or quiet icon green just for decoration.
 - Don't add a shadow level, or lift anything in the flat row above, without a new design decision.
-- Don't put the paper grain on cards or behind times.
 
 ## Masjid logos
 

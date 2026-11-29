@@ -33,7 +33,9 @@ export function Check({
     return (
       <span className="font-semibold text-muted-foreground">{COMING_SOON}</span>
     );
-  return <span className="font-semibold text-attention">{children}</span>;
+  return (
+    <span className="font-semibold text-warning-foreground">{children}</span>
+  );
 }
 
 export function DailyGrid({
@@ -61,7 +63,7 @@ export function DailyGrid({
               "rounded-md bg-muted py-1.5 text-xs",
               state === "next" &&
                 "bg-primary font-bold text-primary-foreground",
-              state === "past" && "text-past",
+              state === "past" && "text-subtle-foreground",
             )}
           >
             <dt>{PRAYERS[k]}</dt>
@@ -97,7 +99,9 @@ export function JumuahTimes({
             size="time"
             variant={states[k] === "next" ? "default" : "muted"}
             className={cn(
-              states[k] === "past" ? "font-normal text-past" : "font-bold",
+              states[k] === "past"
+                ? "font-normal text-subtle-foreground"
+                : "font-bold",
             )}
           >
             {formatTime(time)}
