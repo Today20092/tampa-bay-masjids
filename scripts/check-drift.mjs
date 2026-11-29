@@ -4,6 +4,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { select } from "../src/lib/freshness.ts";
 
 const RECORDS = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -38,8 +39,6 @@ const tampaToday = new Intl.DateTimeFormat("en-CA", {
 }).format(new Date());
 
 const utc = (date) => Date.parse(`${date}T00:00:00Z`);
-const addDays = (date, days) =>
-  new Date(utc(date) + days * DAY_MS).toISOString().slice(0, 10);
 const dayOfYear = (date) =>
   (utc(date) - utc(`${date.slice(0, 4)}-01-01`)) / DAY_MS + 1;
 const weekday = (date) => WEEKDAYS[new Date(utc(date)).getUTCDay()];
@@ -165,15 +164,9 @@ function compareJumuah(stored, feed) {
   );
 }
 
-/** The period covering the date, otherwise the standing block while it is still shown (under 14 days after `checked`). */
+/** The set the site shows on `today` for this kind, or null. Same rule as the site (src/lib/freshness.ts). */
 export function activeSet(masjid, kind, today) {
-  const period = (masjid[`${kind}Periods`] ?? []).find(
-    (p) => p.from <= today && today <= p.to,
-  );
-  if (period) return period;
-  // shortcut: ignores the clock-change expiry, so a block can be compared after the site hides it; add that rule when it matters.
-  const block = masjid[kind];
-  return block && today < addDays(block.checked, 14) ? block : null;
+  return select(masjid[`${kind}Periods`], masjid[kind], today)?.value ?? null;
 }
 
 async function fetchText(url) {

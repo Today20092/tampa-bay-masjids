@@ -1,4 +1,4 @@
-import { isFresh } from "./freshness";
+import { select, type Span } from "./freshness";
 import type { Masjid } from "./masjid-schema";
 import { specialPrayersFor, type SpecialPrayers } from "./special-prayers";
 import { addDays, minutesOn, type Now } from "./time";
@@ -47,24 +47,7 @@ export interface Schedule {
   };
 }
 
-type Span = { from: string; to: string };
 const CHANGE_DAYS = 7;
-
-const covers = (span: Span, date: string) =>
-  span.from <= date && date <= span.to;
-
-/** The period covering `date`, or the standing block while it is still fresh. */
-function select<T extends { checked: string }>(
-  periods: (T & Span)[] | undefined,
-  fallback: T | undefined,
-  date: string,
-): { value: T; span?: Span } | undefined {
-  const period = periods?.find((p) => covers(p, date));
-  if (period)
-    return { value: period, span: { from: period.from, to: period.to } };
-  if (fallback && isFresh(fallback.checked, date)) return { value: fallback };
-  return undefined;
-}
 
 /** What a masjid's Jumu‘ah times are, shown with them. */
 export function jumuahTimeKind(

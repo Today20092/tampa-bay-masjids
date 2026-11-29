@@ -1,7 +1,8 @@
 import { CalculationMethod, Coordinates, PrayerTimes } from "adhan";
+import { addDays, tampaClock, TIME_ZONE, utcDate } from "./freshness";
 
 // Every "now" and "today" is Tampa's, whatever the visitor's device timezone is.
-export const TIME_ZONE = "America/New_York";
+export { addDays, TIME_ZONE };
 
 export interface Now {
   /** Tampa calendar date, YYYY-MM-DD */
@@ -11,40 +12,14 @@ export interface Now {
   friday: boolean;
 }
 
-const wallClock = new Intl.DateTimeFormat("en-US", {
-  timeZone: TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-const utc = (date: string) => new Date(`${date}T00:00:00Z`);
-
 export function makeNow(date: string, minutes: number): Now {
-  return { date, minutes, friday: utc(date).getUTCDay() === 5 };
+  return { date, minutes, friday: utcDate(date).getUTCDay() === 5 };
 }
 
 export function nowInTampa(instant: Date = new Date()): Now {
-  const part = Object.fromEntries(
-    wallClock.formatToParts(instant).map((p) => [p.type, p.value]),
-  );
-  return makeNow(
-    `${part.year}-${part.month}-${part.day}`,
-    Number(part.hour) * 60 + Number(part.minute),
-  );
+  const { date, minutes } = tampaClock(instant);
+  return makeNow(date, minutes);
 }
-
-export function addDays(date: string, days: number): string {
-  const d = utc(date);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-}
-
-export const daysBetween = (from: string, to: string) =>
-  Math.round((utc(to).getTime() - utc(from).getTime()) / 86_400_000);
 
 /** "13:05" → 785 */
 export function toMinutes(clock: string): number {
@@ -91,7 +66,7 @@ const shortDate = new Intl.DateTimeFormat("en-US", {
 });
 
 /** "2026-11-04" → "Nov 4" */
-export const formatDate = (date: string) => shortDate.format(utc(date));
+export const formatDate = (date: string) => shortDate.format(utcDate(date));
 
 const weekdayDate = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
@@ -102,4 +77,4 @@ const weekdayDate = new Intl.DateTimeFormat("en-US", {
 
 /** "2027-03-10" → "Wednesday, Mar 10" */
 export const formatWeekdayDate = (date: string) =>
-  weekdayDate.format(utc(date));
+  weekdayDate.format(utcDate(date));

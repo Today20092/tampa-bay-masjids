@@ -3,6 +3,7 @@
 // remain and neither the next period nor a fresh fallback continues that run.
 // Usage: node scripts/check-expiry.mjs [masjids.json URL or file] [today as YYYY-MM-DD]
 import { readFile } from "node:fs/promises";
+import { addDays, select } from "../src/lib/freshness.ts";
 
 const WARN_DAYS = 3;
 const tampaToday = new Intl.DateTimeFormat("en-CA", {
@@ -20,21 +21,10 @@ async function read() {
   return response.text();
 }
 
-const addDays = (date, days) => {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-};
-
-const covers = (period, date) => period.from <= date && date <= period.to;
-
-/** The period covering the date, otherwise the standing block while it is still in range. */
-function active(set, periods, date) {
-  return (
-    periods.find((period) => covers(period, date)) ??
-    (set && date <= set.validThrough ? set : null)
-  );
-}
+/** The period covering the date, otherwise the standing block up to its published validThrough. */
+const active = (set, periods, date) =>
+  select(periods, set, date, (block, day) => day <= block.validThrough)
+    ?.value ?? null;
 
 /** Last day of the uninterrupted run that includes today, or the latest day already past. */
 function coverageEnd(set, periods, today) {
