@@ -6,7 +6,7 @@ import { SITE } from "@/data/site";
 const Name = Astro.url.pathname === "/" ? "h1" : "p";
 ---
 
-<header class="border-b bg-card">
+<header class="border-b bg-card print:hidden">
   {/* Wraps, so enlarged text moves the link down instead of squeezing the name. */}
   <div class="site-shell flex min-h-16 flex-wrap items-center justify-between gap-2 py-2 sm:min-h-18">
     <a href="/" class="flex min-h-11 min-w-0 items-center gap-2 sm:gap-3">

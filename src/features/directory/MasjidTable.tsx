@@ -19,7 +19,8 @@ import {
 import type { Masjid } from "@/lib/masjid-schema";
 import { PRAYERS, type Schedule } from "@/lib/schedule";
 import { checkedMarker, shownFor, type Shown, type View } from "@/lib/shown";
-import { formatTime, type Now } from "@/lib/time";
+import { formatDateWithYear, formatTime, type Now } from "@/lib/time";
+import { validThrough } from "@/lib/freshness";
 import { cn } from "@/lib/utils";
 import {
   ArabicName,
@@ -37,6 +38,21 @@ export interface Row {
   schedule: Schedule;
   /** Straight-line miles from the visitor, only while sorted by distance */
   miles?: number;
+}
+
+/** Printed on paper: the checked date and the last date the shown times may be trusted. */
+function PrintDates({ schedule, shown }: { schedule: Schedule; shown: Shown }) {
+  if (!shown.checked) return null;
+  const span =
+    shown.times === "daily" ? schedule.iqamaSpan : schedule.jumuahSpan;
+  const through = span?.to ?? validThrough(shown.checked);
+  return (
+    <span className="hidden font-normal print:block">
+      Checked {formatDateWithYear(shown.checked)}
+      <br />
+      Valid through {formatDateWithYear(through)}
+    </span>
+  );
 }
 
 function Cells({
@@ -58,7 +74,10 @@ function Cells({
         <Badge
           size="pill"
           variant={state === "next" ? "default" : "plain"}
-          className={cn(state === "next" && "font-bold")}
+          className={cn(
+            state === "next" && "font-bold",
+            "print:font-semibold", // paper shows no next or past emphasis
+          )}
         >
           {time ? formatTime(time) : <Replaced />}
           {state === "next" && <span className="sr-only"> next</span>}
@@ -99,6 +118,7 @@ function RowDetail({ masjid, schedule, view }: Row & { view: View }) {
 
 export function MasjidTable({
   rows,
+  searching,
   view,
   now,
   openId,
@@ -106,7 +126,9 @@ export function MasjidTable({
   onToggle,
   onPin,
 }: {
+  /** Every masjid to print; on screen, pinned ones are left to the cards. */
   rows: Row[];
+  searching: boolean;
   view: View;
   now: Now | null;
   openId: string | null;
@@ -117,12 +139,13 @@ export function MasjidTable({
   const columns = view === "daily" ? [...PRAYERS] : ["Jumu‘ah"];
   const caption = view === "daily" ? "Daily iqama times" : "Jumu‘ah times";
   const sticky = "sticky left-0 z-10";
+  const hiddenOnScreen = (id: string) => !searching && pins.includes(id);
 
   return (
     <div className="@container/directory">
       <Card
         render={<ul aria-label={caption} />}
-        className="divide-y @min-[42rem]/directory:hidden"
+        className="divide-y @min-[42rem]/directory:hidden print:hidden"
       >
         {rows.map((row) => {
           const { masjid, schedule } = row;
@@ -138,7 +161,10 @@ export function MasjidTable({
               open={open}
               onOpenChange={() => onToggle(masjid.id)}
               render={<li />}
-              className="flex flex-col gap-2 px-3 py-3"
+              className={cn(
+                "flex flex-col gap-2 px-3 py-3",
+                hiddenOnScreen(masjid.id) && "hidden",
+              )}
             >
               {/* The icons overlay the button's first line, so the location keeps the full width. */}
               <div className="relative">
@@ -205,7 +231,7 @@ export function MasjidTable({
           "aria-label": `${caption} table`,
           tabIndex: 0,
           className:
-            "hidden rounded-xl border bg-card shadow-lift [container-type:inline-size] @min-[42rem]/directory:block",
+            "hidden rounded-xl border bg-card shadow-lift [container-type:inline-size] @min-[42rem]/directory:block print:block! print:overflow-visible print:border-0 print:shadow-none",
         }}
       >
         <TableCaption className="sr-only">{caption}</TableCaption>
@@ -232,7 +258,7 @@ export function MasjidTable({
                 {name}
               </TableHead>
             ))}
-            <TableHead scope="col" className="pr-3 text-right">
+            <TableHead scope="col" className="pr-3 text-right print:hidden">
               <span className="sr-only">Actions</span>
             </TableHead>
           </TableRow>
@@ -248,7 +274,12 @@ export function MasjidTable({
             const pinned = pins.includes(masjid.id);
             return (
               <Fragment key={masjid.id}>
-                <TableRow className="border-row hover:bg-transparent has-aria-expanded:bg-transparent">
+                <TableRow
+                  className={cn(
+                    "border-row hover:bg-transparent has-aria-expanded:bg-transparent",
+                    hiddenOnScreen(masjid.id) && "hidden print:table-row",
+                  )}
+                >
                   <TableHead
                     scope="row"
                     className={cn(sticky, "bg-card p-0 whitespace-normal")}
@@ -263,7 +294,7 @@ export function MasjidTable({
                     >
                       <ChevronDownIcon
                         aria-hidden="true"
-                        className="size-4 shrink-0 group-aria-expanded/row:rotate-180"
+                        className="size-4 shrink-0 group-aria-expanded/row:rotate-180 print:hidden"
                       />
                       <MasjidMark masjid={masjid} />
                       <span>
@@ -275,15 +306,16 @@ export function MasjidTable({
                           areaClassName="whitespace-normal"
                         />
                         {marker && (
-                          <span className="block font-normal text-attention">
+                          <span className="block font-normal text-attention print:hidden">
                             {marker}
                           </span>
                         )}
+                        <PrintDates schedule={row.schedule} shown={shown} />
                       </span>
                     </button>
                   </TableHead>
                   <Cells {...row} view={view} shown={shown} />
-                  <TableCell className="pr-3 text-right">
+                  <TableCell className="pr-3 text-right print:hidden">
                     <div className="flex justify-end">
                       <Directions {...row} view={view} />
                       <PinButton
@@ -298,7 +330,10 @@ export function MasjidTable({
                 {open && (
                   <TableRow
                     id={`detail-${masjid.id}`}
-                    className="border-row hover:bg-transparent"
+                    className={cn(
+                      "border-row hover:bg-transparent print:hidden",
+                      hiddenOnScreen(masjid.id) && "hidden",
+                    )}
                   >
                     <TableCell
                       colSpan={columns.length + 2}

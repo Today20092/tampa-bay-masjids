@@ -92,3 +92,13 @@ const shortDate = new Intl.DateTimeFormat("en-US", {
 
 /** "2026-11-04" → "Nov 4" */
 export const formatDate = (date: string) => shortDate.format(utc(date));
+
+const longDate = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+
+/** "2026-11-04" → "Nov 4, 2026"; paper copies need the year to show their age. */
+export const formatDateWithYear = (date: string) => longDate.format(utc(date));

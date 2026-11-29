@@ -44,7 +44,7 @@ export function AreaMap({
 }: MapViewProps & { children: ReactNode; showSearch: boolean }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 print:hidden">
       <div
         className={
           showSearch ? "flex flex-wrap items-start gap-2" : "flex gap-3"
