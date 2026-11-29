@@ -258,12 +258,11 @@ export function PinButton({
   return (
     <Button
       type="button"
-      variant={iconOnly ? "outline" : "ghost"}
+      variant="ghost"
       size="touch"
       className={cn(
-        iconOnly
-          ? [ICON_ONLY, "text-muted-foreground"]
-          : "rounded-full font-normal text-muted-foreground",
+        "text-muted-foreground",
+        iconOnly ? ICON_ONLY : "rounded-full font-normal",
         compact && "px-0",
       )}
       onClick={onPin}
@@ -278,56 +277,69 @@ export function PinButton({
   );
 }
 
-/** The masjid's own links, then a link to share it. */
+/** An occasional action: no box, so it does not compete with Directions. */
+const QUIET = "px-2 font-normal text-muted-foreground";
+
+/** The masjid's WhatsApp, then the quieter website, full page and share row. */
 function ExternalLinks({ masjid }: { masjid: Masjid }) {
-  const external = [
-    { label: "WhatsApp", href: masjid.whatsapp?.url, Icon: MessageCircleIcon },
-    { label: "Website", href: masjid.website, Icon: GlobeIcon },
-  ].filter((link) => link.href);
+  const quietLink = cn(
+    buttonVariants({ variant: "ghost", size: "touch" }),
+    QUIET,
+  );
   return (
-    <div className="flex flex-wrap items-start gap-1.5">
-      {external.map(({ label, href, Icon }) => (
+    <>
+      {masjid.whatsapp && (
         <a
-          key={label}
           className={cn(
             buttonVariants({ variant: "outline", size: "touch" }),
-            "font-semibold",
+            "w-fit font-semibold",
           )}
-          href={href}
+          href={masjid.whatsapp.url}
           target="_blank"
           rel="noopener"
         >
-          <Icon aria-hidden="true" />
+          <MessageCircleIcon aria-hidden="true" />
           <span>
-            {label}
-            <span className="sr-only"> for {masjid.name}</span>
+            WhatsApp<span className="sr-only"> for {masjid.name}</span>
           </span>
         </a>
-      ))}
-      <a
-        className={cn(
-          buttonVariants({ variant: "outline", size: "touch" }),
-          "font-semibold",
+      )}
+      {/* Pulled left by the padding, so the first icon lines up with the text. */}
+      <div className="-ml-2 flex flex-wrap items-start gap-x-1">
+        {masjid.website && (
+          <a
+            className={quietLink}
+            href={masjid.website}
+            target="_blank"
+            rel="noopener"
+          >
+            <GlobeIcon aria-hidden="true" />
+            <span>
+              Website<span className="sr-only"> for {masjid.name}</span>
+            </span>
+          </a>
         )}
-        href={masjidPath(masjid)}
-      >
-        <BookOpenIcon aria-hidden="true" />
-        <span>
-          Full page<span className="sr-only"> for {masjid.name}</span>
-        </span>
-      </a>
-      <ShareButton
-        shared={{
-          title: `${masjid.name} · ${SITE.name}`,
-          text: `${masjid.name} prayer times and directions`,
-          url: masjidUrl(masjid),
-        }}
-      >
-        <span>
-          Share<span className="sr-only"> {masjid.name}</span>
-        </span>
-      </ShareButton>
-    </div>
+        <a className={quietLink} href={masjidPath(masjid)}>
+          <BookOpenIcon aria-hidden="true" />
+          <span>
+            Full page<span className="sr-only"> for {masjid.name}</span>
+          </span>
+        </a>
+        <ShareButton
+          variant="ghost"
+          className={QUIET}
+          shared={{
+            title: `${masjid.name} · ${SITE.name}`,
+            text: `${masjid.name} prayer times and directions`,
+            url: masjidUrl(masjid),
+          }}
+        >
+          <span>
+            Share<span className="sr-only"> {masjid.name}</span>
+          </span>
+        </ShareButton>
+      </div>
+    </>
   );
 }
 
