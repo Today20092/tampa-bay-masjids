@@ -62,6 +62,13 @@ describe("drift check", () => {
     });
   });
 
+  it("carries a time forward until a later day changes it", () => {
+    const days = { 305: day333, 333: { maghrib: "5:43 PM" } };
+    expect(
+      parseMasjidApp(masjidApp("November 29", days), "2026-11-29").iqama,
+    ).toMatchObject({ fajr: "06:15", maghrib: "17:43" });
+  });
+
   it("refuses a page that does not show today's date", () => {
     expect(() =>
       parseMasjidApp(masjidApp("November 28", { 333: day333 }), "2026-11-29"),

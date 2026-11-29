@@ -104,9 +104,12 @@ export function parseMasjidApp(html, today) {
   const shown = `${MONTHS[Number(today.slice(5, 7)) - 1]} ${Number(today.slice(8))}`;
   if (!new RegExp(`>${shown}(?!\\d)`).test(html))
     throw new Error(`page does not show ${shown}`);
-  const entry =
-    JSON.parse(json).props?.pageProps?.masjid?.iqamas?.[dayOfYear(today)];
-  if (!entry) throw new Error(`no iqamas for day ${dayOfYear(today)}`);
+  const days = JSON.parse(json).props?.pageProps?.masjid?.iqamas;
+  const day = dayOfYear(today);
+  if (!days?.[day]) throw new Error(`no iqamas for day ${day}`);
+  // A day lists only what changed, so each time carries forward from its last mention.
+  const entry = {};
+  for (let d = 1; d <= day; d++) Object.assign(entry, days[d]);
   return {
     iqama: Object.fromEntries(
       PRAYERS.map((prayer) => [prayer, clock(entry[prayer], prayer)]),
