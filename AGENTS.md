@@ -63,6 +63,8 @@ checks or the deploy fail, report that. This does not apply to Grok Bot.
   (or the entire `iqama` object if any of its five times is missing); the site will say
   "Check with the masjid". Keep Maghrib wording such as `sunset` or `sunset+7` as the masjid states
   it.
+- When a masjid's Maghrib iqamah is a fixed N minutes after the athan/sunset, store `sunset+N`,
+  not a clock time (owner rule, Nov 29 2026).
 - Add only contact details and WhatsApp links the masjid has publicly approved for listing. Never
   add a personal name, phone number, email address, or forwarded-chat link.
 - Recheck weekly and after US clock changes. An `iqama` or `jumuah` block expires from display
