@@ -13,6 +13,10 @@ The owner plans more tools than prayer times, and already runs a personal dawah 
 - Our Jamaah uses one domain, ourjamaah.org, with `.com` redirecting to it. Each tool gets a plain
   name on a subdomain, so one passkey account works across all of them.
 - The two brands link to each other.
+- Update 2026-11-30: Islam with Ayoub keeps only the owner's personal lives and articles. Anything the
+  community runs together, including dawah tabling, printables and resources, is Our Jamaah. Our
+  Jamaah is not limited to Tampa Bay, where it started. Brand files and copy live in the
+  `ourjamaah/brand` repository.
 
 ## Consequences
 
