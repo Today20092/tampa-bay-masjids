@@ -8,7 +8,10 @@
     "directory": "./dist",
     "not_found_handling": "404-page",
   },
-  "routes": [{ "pattern": "masjids.ayoubabed.xyz", "custom_domain": true }],
+  "routes": [
+    { "pattern": "masjids.ayoubabed.xyz", "custom_domain": true },
+    { "pattern": "masjids.ourjamaah.org", "custom_domain": true },
+  ],
   // Production stays on the custom domain only. Each PR branch gets a public workers.dev preview.
   "workers_dev": false,
   "preview_urls": true,
