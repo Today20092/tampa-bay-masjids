@@ -26,6 +26,8 @@ pnpm verify       # formatting, tests, type checks, lint, unused code, build
 pnpm preview      # serve the built site
 ```
 
+When the owner asks for a preview, run `pnpm dev --host` in the checkout or worktree you changed and give its Tailscale URL (`http://100.71.29.14:<port>/`). `pnpm preview` and the Cloudflare PR build are not what they mean.
+
 Run `pnpm verify` before opening a code or data PR. Do not add or run tests unless the task asks for testing or verification.
 
 When a change is one a visitor would notice (a feature, a fix, or new or changed masjid times or
