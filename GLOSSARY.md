@@ -27,3 +27,15 @@ The channel a masjid's time came from, such as its website or a WhatsApp announc
 **Pinned masjid**:
 The masjid a visitor chose to see first.
 _Avoid_: Favorite
+
+**Editor**:
+A volunteer the owner approved to update one masjid's times. Planned; see docs/adr/0004.
+_Avoid_: Admin, owner
+
+**Vote**:
+A signed-in person confirming or flagging a time. It adds weight but does not override an editor.
+_Avoid_: Rating (masjids are never rated)
+
+**Our Jamaah**:
+The community umbrella brand for this and future tools.
+

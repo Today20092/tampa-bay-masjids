@@ -6,7 +6,7 @@ Agreed on 2026-11-26.
 - **Facebook group:** the site is made for https://www.facebook.com/groups/tampabaymuslims and links back to it.
 - **Times:** version 1 shows only confirmed iqama and Jumu'ah times, with source and date. Otherwise "Check with the masjid".
 - **Address:** `masjids.ayoubabed.xyz`.
-- **Foundation:** static Astro site on Cloudflare. No database or accounts.
+- **Foundation:** static Astro site on Cloudflare. No database or accounts. [ADR 3](adr/0003-shared-website.md) plans to change this.
 - **Components:** Tailwind 4 and shadcn on Base UI. React only where a component needs it. Registry libraries such as Cnippet are welcome (see [ui-redesign.md](ui-redesign.md)).
 - **Agent edits:** Grok Bot opens GitHub pull requests; a person approves them.
 - **Mobile layout:** searchable, pinned masjid first, directions open the phone's maps app. No built-in map yet.
